@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t d"><title id="t">Orders of colorings for two to twelve colors</title><desc id="d">Logarithmic chart. Solid lines are formalized here and dashed lines are from the literature.</desc><rect width="1200" height="760" fill="#F6F1E7"/>
+<text x="40" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="21" fill="#1B1F3B" text-anchor="start" font-weight="600">Number of vertices of an explicit coloring with k colors</text>
+<path d="M95 690H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="695" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="end">1</text>
+<path d="M95 630H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 570H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 510H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="515" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="end">10<tspan dy="-6" font-size="11">3</tspan></text>
+<path d="M95 450H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 390H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 330H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="335" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="end">10<tspan dy="-6" font-size="11">6</tspan></text>
+<path d="M95 270H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 210H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 150H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="155" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="end">10<tspan dy="-6" font-size="11">9</tspan></text>
+<path d="M95 90H795" stroke="#CFC4AE" stroke-width="1"/>
+<text x="95" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">2</text>
+<text x="165" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">3</text>
+<text x="235" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">4</text>
+<text x="305" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">5</text>
+<text x="375" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">6</text>
+<text x="445" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">7</text>
+<text x="515" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">8</text>
+<text x="585" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">9</text>
+<text x="655" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">10</text>
+<text x="725" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">11</text>
+<text x="795" y="716" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle">12</text>
+<text x="445" y="744" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="middle" font-style="italic">colors</text>
+<path d="M95 623.2L165 579.3L235 537.5L305 495.6L375 453.7L445 411.7L515 369.8L585 327.9L655 285.9L725 244L795 202" fill="none" stroke="#C4341C" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M95 632.7L165 604.1L235 575.5L305 546.9L375 518.2L445 489.6L515 461L585 432.4L655 403.7L725 375.1L795 346.5" fill="none" stroke="#C4341C" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M165 563.8L235 521.8L305 479.9L375 437.5L445 395.6L515 353.7L585 311.3L655 269.4L725 227.4L795 185.1" fill="none" stroke="#C98A12" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M95 616.2L165 563.8L235 521.8L305 472.8L375 419.7L445 377.7L515 328.6L585 275.5L655 233.6L725 184.4L795 131.3" fill="none" stroke="#C98A12" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M95 648.1L165 617.8L235 588.1L305 558.6L375 529.1L445 499.6L515 470L585 440.5L655 411L725 381.5L795 352" fill="none" stroke="#13705A" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M95 648.1L165 617.8L235 588.1L305 557.6L375 526.2L445 496.2L515 466.6L585 435" fill="none" stroke="#13705A" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="835" y="120" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#1B1F3B" text-anchor="start" font-weight="600">Locally bipartite</text>
+<path d="M835 147h46" stroke="#C4341C" stroke-width="3.2"/>
+<text x="895" y="152" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#1B1F3B" text-anchor="start">Lift 5M − 2</text>
+<text x="895" y="172" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#4A4C66" text-anchor="start">43,438 at seven colors</text>
+<path d="M835 199h46" stroke="#C4341C" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="895" y="204" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#1B1F3B" text-anchor="start">3 to the power k</text>
+<text x="895" y="224" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#4A4C66" text-anchor="start">2,187 at seven colors</text>
+<text x="835" y="282" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#1B1F3B" text-anchor="start" font-weight="600">No one-color K<tspan dy="4" font-size="12">4</tspan></text>
+<path d="M835 309h46" stroke="#C98A12" stroke-width="3.2"/>
+<text x="895" y="314" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#1B1F3B" text-anchor="start">Powers of 127 and the step 5M</text>
+<text x="895" y="334" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#4A4C66" text-anchor="start">80,645 at seven colors</text>
+<path d="M835 361h46" stroke="#C98A12" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="895" y="366" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#1B1F3B" text-anchor="start">Best known, Rowley 2017</text>
+<text x="895" y="386" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#4A4C66" text-anchor="start">160,023 at seven colors</text>
+<text x="835" y="444" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#1B1F3B" text-anchor="start" font-weight="600">No one-color triangle</text>
+<path d="M835 471h46" stroke="#13705A" stroke-width="3.2"/>
+<text x="895" y="476" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#1B1F3B" text-anchor="start">Chung’s recursion, 1973</text>
+<text x="895" y="496" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#4A4C66" text-anchor="start">1,493 at seven colors</text>
+<path d="M835 523h46" stroke="#13705A" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="895" y="528" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#1B1F3B" text-anchor="start">Best known, to nine colors</text>
+<text x="895" y="548" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#4A4C66" text-anchor="start">1,697 at seven colors</text>
+<text x="835" y="602" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="start">Solid lines are formalized here.</text>
+<text x="835" y="624" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="start">Dashed lines come from the literature.</text>
+<text x="835" y="646" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="start">The number for K<tspan dy="4" font-size="11">3</tspan><tspan dy="-4"> is now known to grow</tspan></text>
+<text x="835" y="668" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#4A4C66" text-anchor="start">faster than any exponential.</text>
+</svg>

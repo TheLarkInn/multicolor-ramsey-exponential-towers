@@ -1,0 +1,154 @@
+Lean verification receipt
+
+Date:      2026-12-28
+Lean:      4.36.0
+Mathlib:   fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Command:   lake env lean, one module at a time
+Modules:   13
+Theorems:  93 (axioms printed for each)
+Result:    exit code 0 for every module, no errors, no warnings
+
+FanRamseyBounds.lean
+  sha256 0d6ba4d82992e20b0e484a1bbf360db7471dd5bfd95a0f54e58b44c61e785fb7
+  exit 0, 6 theorems
+  FanRamsey.fan_ramsey_32_over_7: propext, Classical.choice, Quot.sound
+  FanRamsey.fan_ramsey_circulant_master: propext, Classical.choice, Quot.sound
+  FanRamsey.fan_ramsey_3_plus_sqrt3: propext, Classical.choice, Quot.sound
+  FanRamsey.fan_ramsey_offdiag_sqrt: propext, Classical.choice, Quot.sound
+  FanRamsey.fan_ramsey_3color_offdiag: propext, Classical.choice, Quot.sound
+  FanRamsey.fan_ramsey_3color_15n_odd: propext, Classical.choice, Quot.sound
+
+FanWheelMulticolor.lean
+  sha256 c59615e94840ea669c1b90ef309befca3f76cfa22b9db135ce9f5fe55184f086
+  exit 0, 9 theorems
+  FanWheelMulticolor.hasMonoFanK_of_hasMonoWheelK: propext, Quot.sound
+  FanWheelMulticolor.fan_ramsey_product: propext, Quot.sound
+  FanWheelMulticolor.fan_ramsey_tf_circular_blowup: propext, Classical.choice, Quot.sound
+  FanWheelMulticolor.fan_ramsey_4color_sqrt17: propext, Classical.choice, Quot.sound
+  FanWheelMulticolor.fan_ramsey_5color_chung104: propext, Classical.choice, Quot.sound
+  FanWheelMulticolor.wheel_ramsey_4color_odd: propext, Classical.choice, Quot.sound
+  FanWheelMulticolor.wheel_ramsey_5color_odd: propext, Classical.choice, Quot.sound
+  FanWheelMulticolor.fan_ramsey_6color_of_3color: propext, Quot.sound
+  FanWheelMulticolor.fan_ramsey_7color_of_3color: propext, Quot.sound
+
+MulticolorChungWheelBook.lean
+  sha256 746ffc212901fdf4cfb6df0256d84de7e84089ee8ccefaa8497af52c52790cb9
+  exit 0, 14 theorems
+  ChungWheelBook.chung_tf_step: propext, Quot.sound
+  ChungWheelBook.chung_tf_tower: propext, Classical.choice, Quot.sound
+  ChungWheelBook.fan_ramsey_all_k_chung: propext, Classical.choice, Quot.sound
+  ChungWheelBook.even_wheel_locbip_product: propext, Quot.sound
+  ChungWheelBook.even_wheel_ramsey_3color_13n: propext, Classical.choice, Quot.sound
+  ChungWheelBook.even_wheel_ramsey_4color_70n: propext, Classical.choice, Quot.sound
+  ChungWheelBook.even_wheel_ramsey_5color_210n: propext, Classical.choice, Quot.sound
+  ChungWheelBook.even_wheel_ramsey_6color_910n: propext, Classical.choice, Quot.sound
+  ChungWheelBook.even_wheel_ramsey_all_k_70pow: propext, Classical.choice, Quot.sound
+  ChungWheelBook.book_ramsey_product: propext, Quot.sound
+  ChungWheelBook.book_ramsey_all_k_chung: propext, Classical.choice, Quot.sound
+  ChungWheelBook.book_ramsey_all_k_of_2color: propext, Classical.choice, Quot.sound
+  ChungWheelBook.paley_book_free_prime: propext, Classical.choice, Quot.sound
+  ChungWheelBook.book_ramsey_all_k_paley: propext, Classical.choice, Quot.sound
+
+Fan6ColorChung155.lean
+  sha256 280589335986b65812e575309c147a97d5cf9176e15f48228aad5b66ae534ef0
+  exit 0, 2 theorems
+  Fan6Color.fan_ramsey_6color_chung155: propext, Classical.choice, Quot.sound
+  Fan6Color.odd_wheel_ramsey_6color_chung155: propext, Classical.choice, Quot.sound
+
+EvenWheelAndBookAllN.lean
+  sha256 01e862f90874742447c8a3233d761ab8d6a4ba7aefdbf27e6fa5c1dcca4561ea
+  exit 0, 9 theorems
+  EvenWheelBook.even_wheel_ramsey_5color_324n: propext, Classical.choice, Quot.sound
+  EvenWheelBook.even_wheel_ramsey_6color_972n: propext, Classical.choice, Quot.sound
+  EvenWheelBook.even_wheel_ramsey_8color_22680n: propext, Classical.choice, Quot.sound
+  EvenWheelBook.even_wheel_ramsey_all_k_324pow: propext, Classical.choice, Quot.sound
+  EvenWheelBook.gen_book3_locbip_product: propext, Quot.sound
+  EvenWheelBook.gen_book3_ramsey_all_k_324pow: propext, Classical.choice, Quot.sound
+  EvenWheelBook.hadamard_paley_book_free: propext, Classical.choice, Quot.sound
+  EvenWheelBook.book_ramsey_2color_all_n: propext, Classical.choice, Quot.sound
+  EvenWheelBook.book_ramsey_all_k_all_n: propext, Classical.choice, Quot.sound
+
+AllKCircularArc.lean
+  sha256 e0cb7177cccbdf05a02b1bfda984f0137861842c351c4111c53b5ddd295d0266
+  exit 0, 3 theorems
+  CircularArc.chung_active_blob_step: propext, Classical.choice, Quot.sound
+  CircularArc.fan_ramsey_all_k_circular_arc: propext, Classical.choice, Quot.sound
+  CircularArc.odd_wheel_ramsey_all_k_circular_arc: propext, Classical.choice, Quot.sound
+
+Chung481Tower.lean
+  sha256 be2cae0e978b2756d346552819f12d1ee8b0fe91ba52fb54490e1c9172e1c685
+  exit 0, 2 theorems
+  Chung481.fan_ramsey_7color_chung481: propext, Classical.choice, Quot.sound
+  Chung481.odd_wheel_ramsey_7color_chung481: propext, Classical.choice, Quot.sound
+
+K342LocallyBipartite.lean
+  sha256 4b33bb2d2e85255b807b445f16e3a88aabd8026d22055a4042d99227e4e2dd6d
+  exit 0, 10 theorems
+  K342.even_wheel_ramsey_5color_342n: propext, Classical.choice, Quot.sound
+  K342.even_wheel_ramsey_6color_1026n: propext, Classical.choice, Quot.sound
+  K342.even_wheel_ramsey_8color_23940n: propext, Classical.choice, Quot.sound
+  K342.even_wheel_ramsey_all_k_342pow: propext, Classical.choice, Quot.sound
+  K342.gen_book_p_clique_free_product: propext, Quot.sound
+  K342.gen_book_p_all_k_chung: propext, Classical.choice, Quot.sound
+  K342.gen_book_p_all_k_342pow: propext, Classical.choice, Quot.sound
+  K342.star_wheel_locbip_product: propext, Quot.sound
+  K342.star_wheel_all_k_342pow: propext, Classical.choice, Quot.sound
+  K342.wheel_vs_clique_offdiag_342pow: propext, Classical.choice, Quot.sound
+
+PrimeFreeAllNBookPaley.lean
+  sha256 9ec763e04f10583744f9d2bfca66d178c726d4974062cba0fc9780b504373c97
+  exit 0, 5 theorems
+  PrimeFreeBook.paley_book_free_finfield: propext, Classical.choice, Quot.sound
+  PrimeFreeBook.paley_book_free_prime_power: propext, Classical.choice, Quot.sound
+  PrimeFreeBook.book_ramsey_2color_every_n: propext, Classical.choice, Quot.sound
+  PrimeFreeBook.book_ramsey_all_k_every_n: propext, Classical.choice, Quot.sound
+  PrimeFreeBook.odd_cycle_all_k_2pow: propext, Classical.choice, Quot.sound
+
+Base5LocallyBipartiteTower.lean
+  sha256 35516d28c3f8d51170ef642e017fc62baacc4a75e221c7ecda42702f1fbab19a
+  exit 0, 10 theorems
+  Base5Tower.circ_locbip_5m_minus_2: propext, Classical.choice, Quot.sound
+  Base5Tower.locbip_all_k_base5_pure: propext, Classical.choice, Quot.sound
+  Base5Tower.locbip_all_k_base5_from70: propext, Classical.choice, Quot.sound
+  Base5Tower.even_wheel_ramsey_all_k_base5: propext, Classical.choice, Quot.sound
+  Base5Tower.gen_book_p_all_k_base5: propext, Classical.choice, Quot.sound
+  Base5Tower.star_wheel_all_k_base5: propext, Classical.choice, Quot.sound
+  Base5Tower.windmill_all_k_base5: propext, Classical.choice, Quot.sound
+  Base5Tower.k4_ramsey_all_k_base5: propext, Classical.choice, Quot.sound
+  Base5Tower.wheel_vs_clique_offdiag_all_k_base5: propext, Classical.choice, Quot.sound
+  Base5Tower.wheel_vs_bipartite_offdiag_all_k_base5: propext, Classical.choice, Quot.sound
+
+ThetaWindmillOffDiagTowers.lean
+  sha256 0ce1b889660e9e44c17ebf68cd3d9944fc9e65296d5ecd4951ae437061d0f80a
+  exit 0, 6 theorems
+  ThetaOffDiag.theta_nonbip_all_k_2pow: propext, Classical.choice, Quot.sound
+  ThetaOffDiag.theta_wheel_all_k_base5: propext, Classical.choice, Quot.sound
+  ThetaOffDiag.wheel_vs_book_offdiag_all_k_base5: propext, Classical.choice, Quot.sound
+  ThetaOffDiag.gen_book_p_vs_book_offdiag_all_k_base5: propext, Classical.choice, Quot.sound
+  ThetaOffDiag.wheel_vs_fan_offdiag_all_k_base5: propext, Classical.choice, Quot.sound
+  ThetaOffDiag.even_vs_odd_wheel_offdiag_all_k_base5: propext, Classical.choice, Quot.sound
+
+Base5026AndCyclotomicTowers.lean
+  sha256 d2aae7a6058552310b1eee509d3a7942b3cf8f80026eabf102c552c91c3361c3
+  exit 0, 10 theorems
+  CyclotomicTowers.k4_chung_5M_step: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.cubic127_k4_free: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.k4_ramsey_all_k_base5026: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.gen_book_p_all_k_base5026: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.windmill_all_k_base5026: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.cubic241_k5_free: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.k5_ramsey_all_k_base6223: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.gen_book_p4_all_k_base6223: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.paley101_k6_free: propext, Classical.choice, Quot.sound
+  CyclotomicTowers.k6_ramsey_all_k_base1005: propext, Classical.choice, Quot.sound
+
+HypergraphSteppingUpGoodman.lean
+  sha256 48c9f4d407b12f3b4dc19ff1c289b420fe364f2ac7e8bf2a6e13ac2d8ed1eb45
+  exit 0, 7 theorems
+  HypergraphGoodman.hyper3_stepping_up_2k: propext, Classical.choice, Quot.sound
+  HypergraphGoodman.hyper3_k4_double_exp_chung: propext, Classical.choice, Quot.sound
+  HypergraphGoodman.hyper3_k5_double_exp_base5026: propext, Classical.choice, Quot.sound
+  HypergraphGoodman.hyper3_k6_double_exp_base6223: propext, Classical.choice, Quot.sound
+  HypergraphGoodman.star_forest_all_k_lower_bound: propext, Classical.choice, Quot.sound
+  HypergraphGoodman.goodman_ramsey_multiplicity: propext, Classical.choice, Quot.sound
+  HypergraphGoodman.k4_vs_all_n_book_offdiag_base5026: propext, Classical.choice, Quot.sound

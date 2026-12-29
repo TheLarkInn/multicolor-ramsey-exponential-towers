@@ -1,0 +1,3 @@
+# circulant colouring of Z_13: colour of distance 1..12
+circulant 13 2
+001011110100

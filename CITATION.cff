@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use these colorings, theorems or the paper, please cite this repository."
+title: "Exponential Towers in Multicolor and Hypergraph Ramsey Theory"
+type: software
+authors:
+  - family-names: "Larkin"
+    given-names: "Sean"
+    alias: "TheLarkInn"
+date-released: "2026-12-28"
+version: "1.0.0"
+repository-code: "https://github.com/TheLarkInn/multicolor-ramsey-exponential-towers"
+url: "https://thelarkinn.github.io/multicolor-ramsey-exponential-towers/"
+license: "CC0-1.0"
+abstract: "93 Lean 4.36.0 theorems and 82 exactly verified finite colorings that give lower bounds for multicolor and hypergraph Ramsey numbers, with a comparison of every result with the literature. Not peer reviewed."
+keywords:
+  - "Ramsey theory"
+  - "multicolor Ramsey numbers"
+  - "wheels"
+  - "books"
+  - "fans"
+  - "hypergraph Ramsey numbers"
+  - "Lean 4"
+  - "Mathlib"

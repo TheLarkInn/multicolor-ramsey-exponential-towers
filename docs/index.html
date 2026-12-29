@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exponential Towers in Multicolor Ramsey Theory</title>
+<meta name="description" content="93 theorems checked in Lean 4.36.0 and 82 finite colorings that give lower bounds for multicolor and hypergraph Ramsey numbers, each compared with the published record.">
+<meta name="theme-color" content="#F6F1E7">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/cormorant-normal-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./fonts/fonts.css">
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./vendor/katex/katex.min.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+
+<svg class="sprites" aria-hidden="true" focusable="false">
+  <symbol id="i-register" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2"/><path d="M12 1.8v20.4M1.8 12h20.4"/></symbol>
+  <symbol id="i-pass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="m7.6 12.4 3 3 5.9-6.6"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="m8.4 8.4 7.2 7.2m0-7.2-7.2 7.2"/></symbol>
+  <symbol id="i-above" viewBox="0 0 24 24"><path d="M4 19.5h16M12 15.5v-12m-4.6 4.6L12 3.5l4.6 4.6"/></symbol>
+  <symbol id="i-equal" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+  <symbol id="i-below" viewBox="0 0 24 24"><path d="M4 4.5h16M12 8.5v12m-4.6-4.6 4.6 4.6 4.6-4.6"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 2.8 14.6 9.4l6.6 2.6-6.6 2.6L12 21.2l-2.6-6.6L2.8 12l6.6-2.6Z"/></symbol>
+  <symbol id="i-classical" viewBox="0 0 24 24"><path d="M4 20.2h16M5.8 17.4h12.4M7.4 17.4V9.6m4.6 7.8V9.6m4.6 7.8V9.6M4.4 9.2 12 4l7.6 5.2Z"/></symbol>
+  <symbol id="i-uniform" viewBox="0 0 24 24"><path d="M3.5 19.5 9 14l3.6 2.8L20.5 7M20.5 12V7h-5"/></symbol>
+  <symbol id="i-superseded" viewBox="0 0 24 24"><path d="M4 7.5h10.5a4.5 4.5 0 0 1 0 9H8m3.4-3.6L7.8 16.5l3.6 3.6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 5.5h10.5V16M18.2 5.8 5.5 18.5"/></symbol>
+</svg>
+
+<a class="skip" href="#ramsey">Skip to the text</a>
+
+<header class="mast">
+  <a class="mast-name" href="#top">Ramsey Towers</a>
+  <nav aria-label="Sections">
+    <a href="#hosts">Colorings</a>
+    <a href="#ladder">Growth</a>
+    <a href="#books">Books</a>
+    <a href="#stepping">Hypergraphs</a>
+    <a href="#ledger">Ledger</a>
+    <a href="#notation">Notation</a>
+    <a href="#verify">Verify</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <h1>Exponential towers in multicolor Ramsey theory</h1>
+    <p class="lede">Color the edges of a complete graph so that no color contains a chosen pattern, and you have a lower bound for a Ramsey number. This monograph collects 82 finite colorings and 93 theorems checked in Lean&nbsp;4.36.0. Each one is compared with the published record, including the places where the record is ahead.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="./paper.pdf">Read the paper (PDF)</a>
+      <a class="btn" href="https://github.com/TheLarkInn/multicolor-ramsey-exponential-towers/blob/main/SPECIALIST_REVIEW_DOSSIER.md">Specialist dossier</a>
+      <a class="btn" href="https://github.com/TheLarkInn/multicolor-ramsey-exponential-towers">Repository</a>
+    </div>
+  </div>
+  <figure class="hero-plate">
+    <canvas id="separation" role="img" aria-label="The complete graph on 127 vertices printed in three inks. Each ink is one color class of the cubic-residue coloring. A slider moves the three plates into register or apart."></canvas>
+    <figcaption>
+      <div class="pull">
+        <label for="pull">Move the three plates</label>
+        <input id="pull" type="range" min="0" max="100" value="46">
+      </div>
+      <p>The cubic-residue coloring of <span class="tex" data-tex="K_{127}">K₁₂₇</span>, found by Hill and Irving in 1982. All 8,001 edges are drawn, 2,667 in each ink. No ink contains a <span class="tex" data-tex="K_4">K₄</span>, so <span class="tex" data-tex="R_3(4)\ge 128">R₃(4) ≥ 128</span>.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="opening" id="ramsey">
+  <h2>What a coloring proves</h2>
+  <div class="prose">
+    <p>The Ramsey number <span class="tex" data-tex="R_k(H)">Rₖ(H)</span> is the least <span class="tex" data-tex="N">N</span> for which every coloring of the edges of <span class="tex" data-tex="K_N">K_N</span> with <span class="tex" data-tex="k">k</span> colors contains a copy of <span class="tex" data-tex="H">H</span> in one color. A single coloring of <span class="tex" data-tex="K_N">K_N</span> without such a copy proves <span class="tex" data-tex="R_k(H)\ge N+1">Rₖ(H) ≥ N + 1</span>. Everything on this page is a coloring of that kind, or a rule that turns one into a larger one.</p>
+    <p>Two recursions carry most of the weight. The first keeps a local property: around every vertex, each color class looks bipartite. That property rules out every even-order wheel <span class="tex" data-tex="W_{2m}=K_1+C_{2m-1}">W₂ₘ</span>, and the lift from <span class="tex" data-tex="M">M</span> to <span class="tex" data-tex="5M-2">5M − 2</span> vertices preserves it. The second takes any coloring without a one-color <span class="tex" data-tex="K_4">K₄</span> on <span class="tex" data-tex="M">M</span> vertices to one on <span class="tex" data-tex="5M">5M</span> vertices with one more color.</p>
+  </div>
+
+  <div class="standing">
+    <div>
+      <h3>Not found in earlier work</h3>
+      <ul>
+        <li>The lift <span class="tex" data-tex="M\mapsto 5M-2">M ↦ 5M − 2</span> preserves local bipartiteness. It gives <span class="tex" data-tex="R_k(W_{2m})\ge \tfrac{139\cdot5^{k-4}+1}{2}(2m-1)+1">a bound for even-order wheels</span> for every <span class="tex" data-tex="k\ge4">k ≥ 4</span>.</li>
+        <li><span class="tex" data-tex="R_{k+1}(4)-1\ge 5\,(R_k(4)-1)">Rₖ₊₁(4) − 1 ≥ 5(Rₖ(4) − 1)</span> for every <span class="tex" data-tex="k\ge2">k ≥ 2</span>, from any starting coloring.</li>
+        <li>Explicit fan bounds in two to five colors, among them <span class="tex" data-tex="R_3(F_n)\ge 15n+1">R₃(Fₙ) ≥ 15n + 1</span> for odd <span class="tex" data-tex="n">n</span>.</li>
+        <li>51 of the 82 finite bounds exceed the largest earlier bound we could find or derive.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Known before, checked here in Lean</h3>
+      <ul>
+        <li>The colorings of Greenwood and Gleason (1955), Kalbfleisch (1965), and Hill and Irving (1982).</li>
+        <li>Chung’s triangle-free recursion <span class="tex" data-tex="f(k+1)=3f(k)+f(k-2)">f(k+1) = 3f(k) + f(k−2)</span> (1973), and the odd-cycle bound of Bondy and Erdős (1973).</li>
+        <li>Paley’s residue graphs (1933) as book-free colorings, after Rousseau and Sheehan (1978).</li>
+        <li>Stepping up to hypergraphs, after Erdős and Hajnal, and Goodman’s triangle inequality (1959).</li>
+        <li>The order recursion <span class="tex" data-tex="M\mapsto5M-2">M ↦ 5M − 2</span> itself, which is Giraud’s (1968).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Where the literature is ahead</h3>
+      <ul>
+        <li>In August 2026 OpenAI proved that <span class="tex" data-tex="R_k(3)">Rₖ(3)</span> grows faster than any exponential. A triangle-free coloring is also locally bipartite and <span class="tex" data-tex="K_4">K₄</span>-free, so no fixed base on this page is a record for large <span class="tex" data-tex="k">k</span>.</li>
+        <li><span class="tex" data-tex="R_4(4)\ge636">R₄(4) ≥ 636</span> was posted by Craig Beisel on 29 November 2026, before this work.</li>
+        <li>For <span class="tex" data-tex="K_4">K₄</span> with five or more colors, <span class="tex" data-tex="K_5">K₅</span> with two or more, and <span class="tex" data-tex="K_6">K₆</span> with three or more, the survey values are larger than ours.</li>
+        <li>31 of the 82 finite bounds equal or fall below what was known. The ledger marks each one.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="plate" id="hosts">
+  <div class="plate-head">
+    <h2>Inspect a coloring from the inside</h2>
+    <div class="prose">
+      <p>Choose a coloring, then a vertex and a color. The small figure shows the neighborhood of that vertex in that color. The buttons run the exhaustive check in your browser, over every vertex and every color, on the same table that the Lean proof uses.</p>
+    </div>
+  </div>
+  <div class="host-bench">
+    <div class="host-main">
+      <fieldset class="tabs" id="host-tabs"><legend>Coloring</legend></fieldset>
+      <canvas id="host-ring" tabindex="0" role="img" aria-label="Circular drawing of the selected coloring. Use the arrow keys to move the chosen vertex."></canvas>
+      <div class="inks" id="host-inks" role="group" aria-label="Color shown"></div>
+    </div>
+    <div class="host-side">
+      <h3 id="host-title"></h3>
+      <p id="host-note"></p>
+      <canvas id="host-nbhd" role="img" aria-label="Neighborhood of the chosen vertex in the chosen color"></canvas>
+      <p class="readout" id="host-read"></p>
+      <div class="actions">
+        <button class="btn btn-solid" type="button" id="run-clique">Check for cliques</button>
+        <button class="btn" type="button" id="run-bip">Check local bipartiteness</button>
+      </div>
+      <p class="result" id="host-result" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="field cobalt" id="ladder">
+  <div class="plate-head">
+    <h2>How fast the orders grow</h2>
+    <div class="prose">
+      <p>Each line gives the number of vertices of an explicit coloring with <span class="tex" data-tex="k">k</span> colors. Solid lines are formalized here. Dashed lines come from the literature. The three groups avoid different things, so compare a line only with others of its group.</p>
+    </div>
+  </div>
+  <div class="ladder-bench">
+    <canvas id="growth" role="img" aria-label="Logarithmic chart of the orders of colorings for two to twelve colors"></canvas>
+    <div class="ladder-side">
+      <div class="dial">
+        <label for="lad-k">Colors <output id="lad-k-out">6</output></label>
+        <input id="lad-k" type="range" min="2" max="12" value="6">
+      </div>
+      <div id="lad-table" class="lad-table"></div>
+    </div>
+  </div>
+  <div class="prose">
+    <p>The base improved in steps as larger starting colorings were found: <span class="tex" data-tex="3^k">3ᵏ</span> from products of a triangle, then <span class="tex" data-tex="70^{k/3}\approx4.121^k">4.121ᵏ</span>, <span class="tex" data-tex="324^{k/4}\approx4.243^k">4.243ᵏ</span>, <span class="tex" data-tex="342^{k/4}\approx4.300^k">4.300ᵏ</span> and finally <span class="tex" data-tex="5^k">5ᵏ</span> for locally bipartite colorings. The <span class="tex" data-tex="K_4">K₄</span>-free tower grows like <span class="tex" data-tex="127^{k/3}\approx5.0265^k">5.0265ᵏ</span>. The coloring of Hill and Irving behind it is not locally bipartite, so it gives nothing for even-order wheels. Rowley’s product (2017) reaches <span class="tex" data-tex="253^{k/3}\approx6.325^k">6.325ᵏ</span> for <span class="tex" data-tex="K_4">K₄</span>.</p>
+  </div>
+</section>
+
+<section class="plate" id="books">
+  <div class="plate-head">
+    <h2>A book bound for every <span class="tex" data-tex="n">n</span></h2>
+    <div class="prose">
+      <p>The book <span class="tex" data-tex="B_n">Bₙ</span> is <span class="tex" data-tex="n">n</span> triangles on one shared edge. In a Paley coloring over a field with <span class="tex" data-tex="q\equiv1\pmod 4">q ≡ 1 (mod 4)</span> elements, every edge has exactly <span class="tex" data-tex="(q-5)/4">(q − 5)/4</span> common neighbors in its own color. The Lean proof covers every <span class="tex" data-tex="n\ge1">n ≥ 1</span> by choosing one such field, and a tensor power of a <span class="tex" data-tex="4\times4">4 × 4</span> sign matrix when <span class="tex" data-tex="n\ge65">n ≥ 65</span>.</p>
+    </div>
+  </div>
+  <div class="book-bench">
+    <canvas id="paley" role="img" aria-label="Paley coloring with one edge and its common neighbors marked"></canvas>
+    <div class="book-side">
+      <div class="dials">
+        <div class="dial">
+          <label for="bk-n"><span>Pages <span class="tex" data-tex="n">n</span></span></label>
+          <div class="dial-row"><input id="bk-n" type="range" min="1" max="200" value="12"><input id="bk-n-num" type="number" min="1" max="1000000" value="12" aria-label="Pages, exact value"></div>
+        </div>
+        <div class="dial">
+          <label for="bk-k"><span>Colors <span class="tex" data-tex="k">k</span></span></label>
+          <div class="dial-row"><input id="bk-k" type="range" min="2" max="12" value="4"><output id="bk-k-out">4</output></div>
+        </div>
+      </div>
+      <dl class="calc" id="bk-calc"></dl>
+      <button class="btn" type="button" id="bk-edge">Choose another edge</button>
+      <p class="result" id="bk-result" aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="aside">For large <span class="tex" data-tex="n">n</span> the true two-color value is <span class="tex" data-tex="(4+o(1))\,n">(4 + o(1))n</span>, by Rousseau and Sheehan (1978) and Nikiforov, Rousseau and Schelp (2005). The bound <span class="tex" data-tex="\lfloor 7n/2\rfloor+1">⌊7n/2⌋ + 1</span> is smaller. Its use is that it holds for each <span class="tex" data-tex="n">n</span> with no condition.</p>
+</section>
+
+<section class="field viridian" id="stepping">
+  <div class="plate-head">
+    <h2>From pairs to triples</h2>
+    <div class="prose">
+      <p>Stepping up turns a coloring of pairs on <span class="tex" data-tex="M">M</span> points into a coloring of triples on <span class="tex" data-tex="2^M">2ᴹ</span> points. Write each point in binary. For <span class="tex" data-tex="x&lt;y&lt;z">x &lt; y &lt; z</span>, the highest bits where <span class="tex" data-tex="x,y">x, y</span> and <span class="tex" data-tex="y,z">y, z</span> differ are two positions, and always two different ones. Their color, together with which of the two is larger, colors the triple.</p>
+    </div>
+  </div>
+  <div class="step-bench">
+    <canvas id="tree" role="img" aria-label="Binary tree with 32 leaves. Three chosen leaves determine two branching levels, which form an edge of the pentagon."></canvas>
+    <div class="step-side">
+      <canvas id="pent" role="img" aria-label="The pentagon coloring of K5 on the five bit positions"></canvas>
+      <p class="readout" id="step-read"></p>
+      <div class="actions">
+        <button class="btn btn-light" type="button" id="step-check">Check all 35,960 quadruples</button>
+        <button class="btn btn-line" type="button" id="step-next">Another triple</button>
+      </div>
+      <p class="result" id="step-result" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="tower">
+    <div class="dial">
+      <label for="tw-k"><span>Pair colors <span class="tex" data-tex="k">k</span></span> <output id="tw-k-out">3</output></label>
+      <input id="tw-k" type="range" min="1" max="12" value="3">
+    </div>
+    <div id="tw-table" class="tw-table"></div>
+  </div>
+  <p class="aside">The method uses <span class="tex" data-tex="2k">2k</span> colors for triples. A triple coloring inherits every improvement of the pair coloring below it, so these towers can be raised with the larger hosts in the survey. With four colors and <span class="tex" data-tex="K_4^{(3)}">K₄⁽³⁾</span> the pentagon gives 33, while <span class="tex" data-tex="R(4,4,4;3)\ge79">R(4,4,4;3) ≥ 79</span> is known already with three.</p>
+</section>
+
+<section class="plate" id="ledger">
+  <div class="plate-head">
+    <h2>Every theorem and every bound</h2>
+    <div class="prose">
+      <p>The standing column records how each statement compares with the sources we checked: revision 18 of Radziszowski’s survey (April 2026), the papers cited in the dossier, and the values those imply by the product theorem.</p>
+    </div>
+  </div>
+  <div class="ledger-tools">
+    <div class="switch" role="group" aria-label="Ledger">
+      <button type="button" data-set="theorems" aria-pressed="true">93 Lean theorems</button>
+      <button type="button" data-set="bounds" aria-pressed="false">82 finite bounds</button>
+    </div>
+    <label class="search">Search <input id="led-q" type="search" placeholder="wheel, Paley, base5, LB73" autocomplete="off"></label>
+    <label class="pick">Family <select id="led-f"></select></label>
+    <label class="pick">Standing <select id="led-s"></select></label>
+  </div>
+  <p class="count" id="led-count" aria-live="polite"></p>
+  <div class="ledger-scroll" id="led-scroll" tabindex="0" role="region" aria-label="Ledger table"><table id="led-table"></table></div>
+  <div class="keys" id="led-keys"></div>
+</section>
+
+<section class="plate" id="notation">
+  <div class="plate-head">
+    <h2>Notation against the survey</h2>
+    <div class="prose">
+      <p>Wheels and books are written in more than one way in the literature. This table gives the exact Lean definition, the graph it describes, and the name used in Radziszowski’s survey, DS1 revision 18.</p>
+    </div>
+  </div>
+  <div class="ledger-scroll" tabindex="0" role="region" aria-label="Notation table">
+  <table class="cross">
+    <thead><tr><th>Lean definition</th><th>Graph</th><th>Vertices</th><th>Survey name</th><th>Remark</th></tr></thead>
+    <tbody>
+      <tr><td><code>HasMonoWheelK … c L</code></td><td><span class="tex" data-tex="K_1+C_L">K₁ + C_L</span></td><td><span class="tex" data-tex="L+1">L + 1</span></td><td><span class="tex" data-tex="W_{L+1}">W_{L+1}</span>, §5.2</td><td>The argument is the rim length. <span class="tex" data-tex="W_{2m}">W₂ₘ</span> means <span class="tex" data-tex="L=2m-1">L = 2m − 1</span>: a hub and an odd rim, <span class="tex" data-tex="2m">2m</span> vertices in all. Some papers write this graph as <span class="tex" data-tex="W_{2m-1}">W₂ₘ₋₁</span>.</td></tr>
+      <tr><td><code>HasMonoBookK … c n</code></td><td><span class="tex" data-tex="K_2+nK_1">K₂ + nK₁</span></td><td><span class="tex" data-tex="n+2">n + 2</span></td><td><span class="tex" data-tex="B_n">Bₙ</span>, §5.3</td><td>Same convention.</td></tr>
+      <tr><td><code>HasMonoGenBookPK … c p n</code></td><td><span class="tex" data-tex="K_p+nK_1">K_p + nK₁</span></td><td><span class="tex" data-tex="n+p">n + p</span></td><td><span class="tex" data-tex="B_n^{(p)}=B_{p,n}">Bₙ⁽ᵖ⁾</span>, §5.3</td><td>Contains <span class="tex" data-tex="K_{p+1}">K_{p+1}</span>. The case <span class="tex" data-tex="p=2">p = 2</span> is <span class="tex" data-tex="B_n">Bₙ</span>.</td></tr>
+      <tr><td><code>HasMonoFanK … c n</code></td><td><span class="tex" data-tex="K_1+nK_2">K₁ + nK₂</span></td><td><span class="tex" data-tex="2n+1">2n + 1</span></td><td><span class="tex" data-tex="F_n">Fₙ</span>, §5.7</td><td>Contained in <span class="tex" data-tex="W_{2n+1}">W₂ₙ₊₁</span>, so fan-free implies wheel-free.</td></tr>
+      <tr><td><code>HasMonoWindmillK … c d s</code></td><td><span class="tex" data-tex="K_1+sK_{d-1}">K₁ + sK_{d−1}</span></td><td><span class="tex" data-tex="(d-1)s+1">(d−1)s + 1</span></td><td><span class="tex" data-tex="F_{d-1,s}">F_{d−1,s}</span>, §5.7</td><td>Generalized fan. The first argument is the clique size including the hub.</td></tr>
+      <tr><td><code>HasMonoStarWheelK … c r L</code></td><td><span class="tex" data-tex="K_r+C_L">K_r + C_L</span></td><td><span class="tex" data-tex="r+L">r + L</span></td><td>no standard name</td><td>For <span class="tex" data-tex="r\ge2">r ≥ 2</span> it contains <span class="tex" data-tex="K_4">K₄</span>.</td></tr>
+      <tr><td><code>HasMonoThetaWheelK … c a b d</code></td><td><span class="tex" data-tex="K_1+\Theta_{a,b,d}">K₁ + Θ</span></td><td><span class="tex" data-tex="a+b+d">a + b + d</span></td><td>no standard name</td><td><span class="tex" data-tex="\Theta_{a,b,d}">Θ</span> has path lengths, counted in edges.</td></tr>
+      <tr><td><code>IsLocBipK</code></td><td>every color neighborhood is bipartite</td><td></td><td>not in the survey</td><td>Equivalent to excluding <span class="tex" data-tex="W_4=K_4,\,W_6,\,W_8,\dots">W₄ = K₄, W₆, W₈, …</span> at once. Stronger than <span class="tex" data-tex="K_4">K₄</span>-free, weaker than <span class="tex" data-tex="(K_4-e)">K₄−e</span>-free.</td></tr>
+      <tr><td><code>HasMonoHyperClique3K … c q</code></td><td><span class="tex" data-tex="K_q^{(3)}">K_q⁽³⁾</span></td><td><span class="tex" data-tex="q">q</span></td><td><span class="tex" data-tex="R_k(q;3)">R_k(q; 3)</span>, §7</td><td>All triples of a <span class="tex" data-tex="q">q</span>-set.</td></tr>
+      <tr><td><code>HasMonoStarForestK … c s d</code></td><td><span class="tex" data-tex="sK_{1,d}">sK_{1,d}</span></td><td><span class="tex" data-tex="s(d+1)">s(d+1)</span></td><td><span class="tex" data-tex="sK_{1,d}">sK_{1,d}</span>, §5.14</td><td>Vertex-disjoint stars.</td></tr>
+      <tr><td><code>chungF k</code></td><td>order of a triangle-free <span class="tex" data-tex="k">k</span>-coloring</td><td>2, 5, 16, 50, 155, 481, …</td><td><span class="tex" data-tex="R_k(3)-1">R_k(3) − 1</span> is at least this, §6.2(b)</td><td>The survey bounds are larger from <span class="tex" data-tex="k=5">k = 5</span>: 161, 537, 1697.</td></tr>
+      <tr><td><code>monoOrdTriCount</code></td><td>ordered one-color triples</td><td></td><td></td><td>Six for each triangle, so the inequality reads <span class="tex" data-tex="N(N-1)(N-5)\le24t">N(N−1)(N−5) ≤ 24t</span>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="sheet" id="verify">
+  <div class="plate-head">
+    <h2>Check it yourself</h2>
+    <div class="prose">
+      <p>The repository contains the Lean sources, the explicit colorings, and a verifier written separately from the search programs that found them.</p>
+    </div>
+  </div>
+  <div class="sheet-grid">
+    <div class="sheet-cmd">
+      <h3>Finite colorings</h3>
+<pre tabindex="0"><code>git clone https://github.com/TheLarkInn/multicolor-ramsey-exponential-towers
+cd multicolor-ramsey-exponential-towers
+bash verify_all.sh</code></pre>
+      <p>This checks the SHA-256 manifest, scans the Lean sources for unfinished proofs, and verifies all 82 colorings. For each color it also plants the forbidden pattern and requires the check to fail. A second, independent set of programs confirms 81 of the 82. The run needs GCC with C++20 and Python&nbsp;3.</p>
+      <h3>Lean proofs</h3>
+<pre tabindex="0"><code>cd lean
+lake exe cache get
+cd ..
+bash verify_all.sh --lean</code></pre>
+      <p>The toolchain and the Mathlib commit are pinned. A full run takes 10 to 30 minutes.</p>
+    </div>
+    <div class="sheet-table">
+      <h3>Receipt for this release</h3>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Receipt"><table id="receipt"></table></div>
+      <p>Every module returned exit code 0 with no errors or warnings. Each printed axiom list is contained in <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p>
+    </div>
+  </div>
+  <div class="sheet-notes">
+    <div>
+      <h3>What Lean does not check</h3>
+      <p>The Lean statements assert that colorings exist. The step from a coloring to <span class="tex" data-tex="R_k(H)\ge N+1">Rₖ(H) ≥ N + 1</span> is the definition of the Ramsey number and is made on paper. The comparison with the literature is also made by hand. No specialist has reviewed this work yet.</p>
+    </div>
+    <div>
+      <h3>Earlier solver runs</h3>
+      <p>When the colorings were found, 1,010 CaDiCaL runs reported that the forbidden subgraph does not exist, and 487 planted errors were detected. Those logs are not in the repository. The verifier replaces them with a direct check that anyone can repeat.</p>
+    </div>
+    <div>
+      <h3>Cite</h3>
+      <p>Sean Larkin, <i>Exponential Towers in Multicolor and Hypergraph Ramsey Theory</i>, version 1.0.0, December 2026. The repository has a <code>CITATION.cff</code> file. Text and data are released under CC0&nbsp;1.0.</p>
+    </div>
+  </div>
+  <p class="colophon"><a href="./paper.pdf">Paper</a><a href="./ramsey_catalog.json">Catalog (JSON)</a><a href="https://github.com/TheLarkInn/multicolor-ramsey-exponential-towers">Repository</a><a href="https://github.com/TheLarkInn">Sean Larkin</a></p>
+</section>
+
+</main>
+</body>
+</html>

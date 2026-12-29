@@ -1,0 +1,83 @@
+# id	bound	order	colors	builder	checks per color class
+LB01	R(K_{4,7}, K_{4,7}) >= 62	61	2	file(LB01)	0:kst 4,7;1:kst 4,7
+LB02	R(K_{4,5}, K_{4,5}) >= 50	49	2	file(LB02)	0:kst 4,5;1:kst 4,5
+LB03	R(K_{3,7}, K_{3,7}) >= 49	48	2	file(LB03)	0:kst 3,7;1:kst 3,7
+LB04	R(K_{3,8}, K_{3,8}) >= 50	49	2	file(LB04)	0:kst 3,8;1:kst 3,8
+LB05	R(K_{4,6}, K_{4,6}) >= 50	49	2	file(LB05)	0:kst 4,6;1:kst 4,6
+LB06	R(K_{3,9}, K_{3,9}) >= 57	56	2	file(LB06)	0:kst 3,9;1:kst 3,9
+LB07	R(K_{2,11}, K_{2,6}) >= 30	29	2	file(LB07)	0:kst 2,11;1:kst 2,6
+LB08	R(K_{2,10}, K_{2,7}) >= 31	30	2	file(LB08)	0:kst 2,10;1:kst 2,7
+LB09	R(K_{2,11}, K_{2,4}) >= 26	25	2	file(LB09)	0:kst 2,11;1:kst 2,4
+LB10	R(K_{3,5}, K_{2,5}) >= 22	21	2	file(LB10)	0:kst 3,5;1:kst 2,5
+LB11	R(K_{2,10}, K_{2,6}) >= 29	28	2	file(LB11)	0:kst 2,10;1:kst 2,6
+LB12	R(K_{3,6}, K_{3,6}) >= 41	40	2	file(LB12)	0:kst 3,6;1:kst 3,6
+LB13	R_4(C_8) >= 23	22	4	file(LB13)	0-3:cycle 8
+LB14	R(F_5, F_6) >= 27	26	2	file(LB14)	0:fan 5;1:fan 6
+LB15	R(F_5, F_7) >= 31	30	2	file(LB15)	0:fan 5;1:fan 7
+LB16	R(F_6, F_7) >= 31	30	2	file(LB16)	0:fan 6;1:fan 7
+LB17	R(F_7, F_7) >= 33	32	2	file(LB17)	0:fan 7;1:fan 7
+LB18	R(F_8, F_8) >= 37	36	2	file(LB18)	0:fan 8;1:fan 8
+LB19	R(F_9, F_9) >= 42	41	2	file(LB19)	0:fan 9;1:fan 9
+LB20	R(F_14, F_14) >= 65	64	2	file(LB20)	0:fan 14;1:fan 14
+LB21	R(F_17, F_17) >= 79	78	2	file(LB21)	0:fan 17;1:fan 17
+LB22	R(F_20, F_20) >= 93	92	2	file(LB22)	0:fan 20;1:fan 20
+LB23	R(F_24, F_24) >= 111	110	2	file(LB23)	0:fan 24;1:fan 24
+LB24	R(F_28, F_28) >= 131	130	2	file(LB24)	0:fan 28;1:fan 28
+LB25	R(F_30, F_30) >= 141	140	2	file(LB25)	0:fan 30;1:fan 30
+LB26	R(F_6, F_8) >= 35	34	2	file(LB26)	0:fan 8;1:fan 6
+LB27	R(F_9, F_14) >= 61	60	2	file(LB27)	0:fan 14;1:fan 9
+LB28	R(F_15, F_20) >= 87	86	2	file(LB28)	0:fan 20;1:fan 15
+LB29	R_3(F_3) >= 46	45	3	file(LB29)	0-2:fan 3
+LB30	R_3(F_5) >= 76	75	3	file(LB30)	0-2:fan 5
+LB31	R_3(F_7) >= 106	105	3	file(LB31)	0-2:fan 7
+LB32	R_4(F_7) >= 226, R_4(W_15) >= 226	225	4	file(LB32)	0-3:fan 7
+LB33	R_4(F_9) >= 301, R_4(W_19) >= 301	300	4	file(LB33)	0-3:fan 9
+LB34	R_4(F_10) >= 331, R_4(W_21) >= 331	330	4	file(LB34)	0-3:fan 10
+LB35	R_5(F_10) >= 1024, R_5(W_21) >= 1024	1023	5	blob(B50)	0-4:fan 10
+LB36	R(W_15, W_15) >= 33	32	2	file(LB36)	0-1:fan 7
+LB37	R_3(W_7) >= 46	45	3	file(LB29)	0-2:fan 3
+LB38	R_3(W_6) >= 66	65	3	prod(host(K13),mono(5))	0-1:locbip;2:comp 6
+LB39	R_3(W_8) >= 92	91	3	prod(host(K13),mono(7))	0-1:locbip;2:comp 8
+LB40	R_4(W_6) >= 351	350	4	prod(host(K70),mono(5))	0-2:locbip;3:comp 6
+LB41	R_4(W_8) >= 491	490	4	prod(host(K70),mono(7))	0-2:locbip;3:comp 8
+LB42	R_6(F_10) >= 3144, R_6(W_21) >= 3144	3143	6	blob(B155)	0-5:fan 10
+LB43	R_4(B_3) >= 66	65	4	prod(residue(5,2),residue(13,2))	0-3:book 3
+LB44	R_4(B_7) >= 146	145	4	prod(residue(5,2),residue(29,2))	0-3:book 7
+LB45	R_5(B_3) >= 209	208	5	prod(gg16,residue(13,2))	0-4:book 3
+LB46	R_5(W_6) >= 1621	1620	5	prod(host(K324),mono(5))	0-3:locbip;4:comp 6
+LB47	R_5(W_8) >= 2269	2268	5	prod(host(K324),mono(7))	0-3:locbip;4:comp 8
+LB48	R_5(B_3^(3)) >= 1621	1620	5	prod(host(K324),mono(5))	0-3:clique 4;4:comp 6
+LB49	R_4(B_19) >= 341	340	4	prod(residue(5,2),hadpaley(17))	0-3:book 19
+LB50	R_5(B_19) >= 1089	1088	5	prod(gg16,hadpaley(17))	0-4:book 19
+LB51	R_4(B_33) >= 581	580	4	prod(residue(5,2),hadpaley(29))	0-3:book 33
+LB52	R_6(B_3) >= 651	650	6	prod(host(C50),residue(13,2))	0-5:book 3
+LB53	R_7(F_10) >= 9692, R_7(W_21) >= 9692	9691	7	blob(B481)	0-6:fan 10
+LB54	R_5(W_6) >= 1711	1710	5	prod(host(K342),mono(5))	0-3:locbip;4:comp 6
+LB55	R_5(W_8) >= 2395	2394	5	prod(host(K342),mono(7))	0-3:locbip;4:comp 8
+LB56	R_5(B_3^(4)) >= 2053	2052	5	prod(host(K342),mono(6))	0-3:clique 4;4:comp 7
+LB57	R_5(K_2+C_5) >= 2053	2052	5	prod(host(K342),mono(6))	0-3:clique 4;4:comp 7
+LB58	R(W_6 x4, K_6) >= 1711	1710	5	prod(host(K342),mono(5))	0-3:locbip;4:comp 6
+LB59	R_4(B_6) >= 126	125	4	prod(residue(5,2),paley(25))	0-3:book 6
+LB60	R_5(B_6) >= 401	400	5	prod(gg16,paley(25))	0-4:book 6
+LB61	R_4(B_12) >= 246	245	4	prod(residue(5,2),paley(49))	0-3:book 12
+LB62	R_5(B_12) >= 785	784	5	prod(gg16,paley(49))	0-4:book 12
+LB63	R_5(W_6) >= 1741	1740	5	prod(lift5(host(K70)),mono(5))	0-3:locbip;4:comp 6
+LB64	R_5(W_8) >= 2437	2436	5	prod(lift5(host(K70)),mono(7))	0-3:locbip;4:comp 8
+LB65	R_5(B_3^(3)) >= 1741	1740	5	prod(lift5(host(K70)),mono(5))	0-3:clique 4;4:comp 6
+LB66	R_5(B_3^(4)) >= 2089	2088	5	prod(lift5(host(K70)),mono(6))	0-3:clique 4;4:comp 7
+LB67	R_5(K_1+3K_3) >= 3133	3132	5	prod(lift5(host(K70)),mono(9))	0-3:clique 4;4:comp 10
+LB68	R_5(K_4) >= 1739	1738	5	lift5(lift5(host(K70)))	0-4:clique 4
+LB69	R(W_6 x4, K_{3,4}) >= 2089	2088	5	prod(lift5(host(K70)),mono(6))	0-3:locbip;4:comp 7
+LB70	R_5(K_1+Theta_{2,3,2}) >= 2089	2088	5	prod(lift5(host(K70)),mono(6))	0-3:locbip;4:comp 7
+LB71	R(W_6 x3, B_6 x2) >= 1751	1750	5	prod(host(K70),paley(25))	0-2:locbip;3-4:book 6
+LB72	R(W_6 x3, F_7 x2) >= 2241	2240	5	prod(host(K70),file(LB17))	0-2:locbip;3-4:fan 7
+LB73	R_4(K_4) >= 636	635	4	step5(residue(127,3))	0-3:clique 4
+LB74	R_5(B_3^(3)) >= 3176	3175	5	prod(step5(residue(127,3)),mono(5))	0-3:clique 4;4:comp 6
+LB75	R_4(K_1+3K_3) >= 1144	1143	4	prod(residue(127,3),mono(9))	0-2:clique 4;3:comp 10
+LB76	R_4(K_5) >= 965	964	4	prod(residue(241,3),mono(4))	0-2:clique 5;3:comp 5
+LB77	R_4(B_3^(4)) >= 1447	1446	4	prod(residue(241,3),mono(6))	0-2:clique 5;3:comp 7
+LB78	R_3(K_6) >= 506	505	3	prod(residue(101,2),mono(5))	0-1:clique 6;2:comp 6
+LB79	R_3(B_3^(5)) >= 708	707	3	prod(residue(101,2),mono(7))	0-1:clique 6;2:comp 8
+LB80	R_4(K_4^(3); 3) >= 33	32	4	stepup(residue(5,2))	0-3:hyper 4
+LB81	R_5(3K_{1,7}) >= 34	33	5	file(LB81)	0-4:sforest 3,7
+LB82	R(K_4 x3, B_6 x2) >= 3176	3175	5	prod(residue(127,3),paley(25))	0-2:clique 4;3-4:book 6

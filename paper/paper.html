@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exponential Towers in Multicolor and Hypergraph Ramsey Theory</title>
+<meta name="author" content="Sean Larkin">
+<link rel="stylesheet" href="../docs/fonts/fonts.css">
+<link rel="stylesheet" href="../docs/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="paper.css">
+<script defer src="../docs/vendor/katex/katex.min.js"></script>
+<script defer src="../docs/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>{renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:true});document.documentElement.dataset.ready='1';});</script>
+</head>
+<body>
+<header>
+<h1>Exponential Towers in Multicolor and Hypergraph Ramsey Theory</h1>
+<p class="by">Sean Larkin</p>
+<p class="date">28 December 2026. Preprint, not peer reviewed.</p>
+</header>
+
+<section class="abstract">
+<p><b>Abstract.</b> We study explicit edge colorings of complete graphs that avoid a fixed graph in every color, and the lower bounds for multicolor Ramsey numbers that they give. Call a coloring locally bipartite if every color class induces a bipartite graph on every neighborhood in that color. We show that the classical lift from \(M\) to \(5M-2\) vertices preserves this property, and deduce \(R_k(W_{2m})\ge\frac{139\cdot5^{k-4}+1}{2}(2m-1)+1\) for all \(k\ge4\) and \(m\ge2\), where \(W_{2m}=K_1+C_{2m-1}\). We give a five-copy construction that proves \(R_{k+1}(4)-1\ge5(R_k(4)-1)\) for all \(k\ge2\), and new explicit bounds for fans in two to five colors, among them \(R_3(F_n)\ge15n+1\) for odd \(n\). In all, 93 theorems are formalized in Lean 4.36.0 with Mathlib, and 82 finite colorings are verified by exhaustive computation. We compare each result with the literature. Of the finite bounds, 51 exceed the largest earlier value that we found or could derive. Many of the remaining statements are formalizations of known results or are weaker than known bounds, and we say so in each case.</p>
+</section>
+
+<h2>1. Introduction</h2>
+<p>For a graph \(H\) and an integer \(k\ge1\), the Ramsey number \(R_k(H)\) is the least \(N\) such that every coloring of the edges of \(K_N\) with \(k\) colors contains a copy of \(H\) in one color. A coloring of \(K_N\) without such a copy shows \(R_k(H)\ge N+1\). We write \(R_k(q)\) for \(R_k(K_q)\), and \(R(H_1,\dots,H_k)\) when the colors avoid different graphs. This paper is about colorings of this kind that can be written down for every \(k\), and about their formal verification.</p>
+<p>The basic tool is the product of two colorings. If the outer factor avoids a clique contained in \(H\), and the inner factor avoids \(H\), then so does the product, and the orders multiply [Rad, §6.7(i)]. The growth rate in \(k\) is then set by the outer factor. For graphs that contain no large clique, a different condition on the outer factor is needed. For even-order wheels, Li, Kashima and Mao [LKM] used colorings without a one-color \(K_4-e\), and obtained \(R_k(W_n)\ge3^{k-1}(n-1)+1\) for even \(n\). We replace that condition by local bipartiteness, for which much larger colorings exist.</p>
+
+<h3>1.1 Results without an earlier source known to us</h3>
+<ul>
+<li><b>Even-order wheels.</b> Theorems 3.1 and 4.1 give the bound in the abstract. The published rate \(3^k\) becomes \(5^k\).</li>
+<li><b>The clique \(K_4\).</b> Theorem 5.1 gives \(R_{k+1}(4)-1\ge5(R_k(4)-1)\) from an arbitrary coloring.</li>
+<li><b>Fans.</b> Section 7 gives a circular-arc blow-up of triangle-free colorings. It yields \(R_4(F_n)\ge34.21\,n-O(1)\) and \(R_5(F_n)\ge104.15\,n-O(1)\), and in two colors \(R(F_m,F_n)\ge3n+\lfloor\sqrt{n^2+2m^2}\rfloor-3\) for \(4\le m\le n\).</li>
+<li><b>Finite colorings.</b> Section 11 lists 82 bounds. Among those above earlier values are \(R_4(C_8)\ge23\), \(R(K_{2,10},K_{2,7})\ge31\) and \(R(K_{2,10},K_{2,6})\ge29\). The last two meet the known upper bounds.</li>
+</ul>
+
+<h3>1.2 Limits of these results</h3>
+<p>For a long time the best lower bounds for \(R_k(3)\) were exponential in \(k\), with base about \(3.28\) [ACP]. In August 2026 OpenAI [OAI] announced a proof that \(R_k(3)\ge(ck^{1/3}/\log k)^k\) for a constant \(c>0\); see also the exposition of Morris [Mor]. A triangle-free coloring is locally bipartite and has no one-color \(K_4\). Hence for a fixed \(H\) containing a triangle and for large \(k\), every bound of the form \(C\cdot b^k\) in this paper is exceeded. The colorings here are explicit for each \(k\), and for small \(k\) they are often larger than the known triangle-free ones.</p>
+<p>For \(R_4(4)\) our bound 636 improves the value 634 in the survey [Rad]. Beisel [Bei] posted 636 on 29 November 2026, with a five-copy template over the same coloring of order 127, and has priority for the number. For \(K_4\) with five or more colors, for \(K_5\), and for \(K_6\) with three or more colors, the survey contains larger values than ours. Section 6 gives the comparison.</p>
+
+<h2>2. Definitions and notation</h2>
+<p>All colorings are symmetric functions on pairs of distinct vertices. For a vertex \(h\) and a color \(c\), let \(N_c(h)\) be the set of vertices joined to \(h\) in color \(c\), and let \(G_c\) be the graph of edges of color \(c\).</p>
+<p><b>Definition.</b> A coloring is <i>locally bipartite</i> if \(G_c[N_c(h)]\) is bipartite for every \(h\) and \(c\). It is <i>cyclic</i> if the vertices are the integers modulo \(M\) and the color of \(\{u,v\}\) depends only on \(\pm(u-v)\).</p>
+<p>A one-color wheel \(K_1+C_L\) with odd \(L\) is the same as an odd cycle in some \(G_c[N_c(h)]\). So a coloring is locally bipartite exactly when no color contains \(W_4=K_4\), \(W_6\), \(W_8\), and so on. The property lies between \((K_4-e)\)-free and \(K_4\)-free. Table 1 fixes the names of graphs, which follow the survey [Rad].</p>
+<table>
+<caption>Table 1. Graph names and the Lean definitions.</caption>
+<thead><tr><th>Graph</th><th>Definition</th><th>Vertices</th><th>Lean</th><th>Survey</th></tr></thead>
+<tbody>
+<tr><td>\(W_n\)</td><td>\(K_1+C_{n-1}\)</td><td>\(n\)</td><td><code>HasMonoWheelK … c (n-1)</code></td><td>§5.2</td></tr>
+<tr><td>\(B_n\)</td><td>\(K_2+nK_1\)</td><td>\(n+2\)</td><td><code>HasMonoBookK … c n</code></td><td>§5.3</td></tr>
+<tr><td>\(B_n^{(p)}\)</td><td>\(K_p+nK_1\)</td><td>\(n+p\)</td><td><code>HasMonoGenBookPK … c p n</code></td><td>§5.3</td></tr>
+<tr><td>\(F_n\)</td><td>\(K_1+nK_2\)</td><td>\(2n+1\)</td><td><code>HasMonoFanK … c n</code></td><td>§5.7</td></tr>
+<tr><td>windmill</td><td>\(K_1+sK_{d-1}\)</td><td>\((d-1)s+1\)</td><td><code>HasMonoWindmillK … c d s</code></td><td>§5.7, \(F_{d-1,s}\)</td></tr>
+<tr><td>star-wheel</td><td>\(K_r+C_L\)</td><td>\(r+L\)</td><td><code>HasMonoStarWheelK … c r L</code></td><td></td></tr>
+<tr><td>\(\Theta_{a,b,d}\)</td><td>two poles, disjoint paths of lengths \(a,b,d\)</td><td>\(a+b+d-1\)</td><td><code>HasMonoThetaK … c a b d</code></td><td></td></tr>
+<tr><td>\(K_q^{(3)}\)</td><td>all triples of a \(q\)-set</td><td>\(q\)</td><td><code>HasMonoHyperClique3K … c q</code></td><td>§7</td></tr>
+</tbody></table>
+<p>Some authors write \(W_n\) for a hub with an \(n\)-cycle. In that convention our \(W_{2m}\) is \(W_{2m-1}\). In the Lean code the last argument of <code>HasMonoWheelK</code> is the length of the rim, and theorems about \(W_{2m}\) use the value \(2m-1\).</p>
+
+<h2>3. Products with a locally bipartite factor</h2>
+<p>Let \(\chi_1\) be a coloring of \(K_M\) with \(a\) colors and \(\chi_2\) a coloring of \(K_L\) with \(b\) other colors. The product colors the pairs of \([M]\times[L]\). The pair \((x,i),(y,j)\) gets \(\chi_1(x,y)\) if \(x\ne y\), and \(\chi_2(i,j)\) if \(x=y\).</p>
+<div class="thm"><p><b>Theorem 3.1</b> (<code>even_wheel_locbip_product</code>)<b>.</b> Let \(m\ge2\). If \(\chi_1\) is locally bipartite and \(\chi_2\) has no one-color \(W_{2m}\), then the product has no one-color \(W_{2m}\).</p></div>
+<p><i>Proof.</i> A one-color \(W_{2m}\) in a color of \(\chi_2\) is connected, so it lies in one copy of \(K_L\), which is excluded. Suppose it has a color \(c\) of \(\chi_1\). Then consecutive rim vertices have different first coordinates, and all of them lie in \(N_c(x)\), where \(x\) is the first coordinate of the hub. The first coordinates of the rim form a closed walk of odd length \(2m-1\) in \(G_c[N_c(x)]\). A bipartite graph has no such walk. ∎</p>
+<p>The coloring \(\chi_2\) that uses one color on \(K_{2m-1}\) is admissible, so a locally bipartite coloring of \(K_M\) with \(k-1\) colors gives \(R_k(W_{2m})\ge M(2m-1)+1\). The same proof works for \(K_r+C_{2m-1}\), for \(K_1+\Theta_{a,b,d}\) with \(a+b\) odd, and for off-diagonal problems in which the inner colors avoid any connected graphs: cliques, \(K_{s,t}\), books, fans, or odd-order wheels. For \(r\ge2\) the graph \(K_r+C_{2m-1}\) contains \(K_4\), and a \(K_4\)-free outer factor is already sufficient.</p>
+
+<h2>4. The lift from \(M\) to \(5M-2\)</h2>
+<p>Let \(\chi\) be a cyclic coloring of \(K_M\) with colors \(1,\dots,K\), given by \(\delta(1),\dots,\delta(M-1)\) with \(\delta(d)=\delta(M-d)\). Put \(w=2M-1\) and \(N=5M-2\). For \(1\le d&lt;N\) let \(r=d\bmod w\) and define
+\[\delta'(d)=\begin{cases}\delta(r)&\text{if }1\le r\le M-1,\\ K+1&\text{if }r=0\text{ or }r\ge M.\end{cases}\]
+Then \(\delta'(d)=\delta'(N-d)\), so \(\delta'\) defines a cyclic coloring of \(K_N\) with \(K+1\) colors. For \(K_4\)-free colorings the resulting inequality for orders is Giraud’s [Gir], stated as Theorem 1 in [XXER]. The coloring is Rowley’s product [Row] with second factor \(K_3\).</p>
+<div class="thm"><p><b>Theorem 4.1</b> (<code>circ_locbip_5m_minus_2</code>)<b>.</b> If \(\chi\) is locally bipartite and \(M\ge2\), then \(\delta'\) is locally bipartite.</p></div>
+<p>We prove a more general statement. Let \(\alpha\) and \(\beta\) be cyclic colorings of orders \(a\) and \(b\) with disjoint sets of colors. Put \(w=2a-1\) and \(N=\frac{(2a-1)(2b-1)+1}{2}\). A distance \(d\) with \(r=d\bmod w\in[1,a-1]\) gets the color \(\alpha(r)\). Every other distance can be written \(d=qw-t\) with \(0\le t\le a-1\) and \(1\le q\le b-1\), and gets the color \(\beta(q)\). Theorem 4.1 is the case \(b=3\) with \(\beta\) constant.</p>
+<div class="thm"><p><b>Proposition 4.2</b> (not formalized in this generality)<b>.</b> If \(\alpha\) and \(\beta\) are locally bipartite, then so is the product coloring of order \(N\).</p></div>
+<p><i>Proof.</i> By translation it is enough to consider the neighborhood of the vertex 0. Let \(0&lt;x&lt;y&lt;N\) be such that \(x\), \(y\) and \(y-x\) have the same color. Suppose first that it is a color of \(\alpha\), and let \(r_x,r_y\) and \(r\) be the residues of \(x,y,y-x\), all in \([1,a-1]\). Then \(r_y-r_x\equiv r\pmod w\) and \(|r_y-r_x|\le a-2\), while \(r-w\le-a\). So \(r_y-r_x=r\), and \(r_x,r_y,r_y-r_x\) have one color in \(\alpha\). A proper 2-coloring of the neighborhood of 0 in \(\alpha\), read at \(r_x\), separates \(x\) and \(y\). Now suppose it is a color of \(\beta\), and write \(x=q_xw-t_x\), \(y=q_yw-t_y\). Then \(y-x=(q_y-q_x)w-(t_y-t_x)\) with \(|t_y-t_x|\le a-1\). If \(t_y&lt;t_x\), the residue of \(y-x\) lies in \([1,a-1]\) and the color is one of \(\alpha\), a contradiction. So \(t_y\ge t_x\), the color of \(y-x\) is \(\beta(q_y-q_x)\), and the 2-coloring for \(\beta\), read at \(q_x\), separates \(x\) and \(y\). ∎</p>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t03 d03"><title id="t03">The two recursions</title><desc id="d03">Upper strip: the lift from M to 5M minus 2 vertices written on distances. Lower tables: the five-copy step.</desc>
+<text x="40" y="46" font-family="Newsreader, Georgia, serif" font-size="21" fill="#1B1F3B" text-anchor="start" font-weight="600">The lift from order 70 to order 348, distance by distance</text>
+<rect x="40.00" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="43.23" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="46.46" y="78" width="6.61" height="42" fill="#C4341C"/>
+<rect x="52.91" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="56.14" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="59.37" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="62.59" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="65.82" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="69.05" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="72.28" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="75.50" y="78" width="6.61" height="42" fill="#13705A"/>
+<rect x="81.96" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="85.19" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="88.41" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="91.64" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="94.87" y="78" width="6.61" height="42" fill="#13705A"/>
+<rect x="101.33" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="104.55" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="107.78" y="78" width="6.61" height="42" fill="#C4341C"/>
+<rect x="114.24" y="78" width="6.61" height="42" fill="#13705A"/>
+<rect x="120.69" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="123.92" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="127.15" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="130.37" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="133.60" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="136.83" y="78" width="29.20" height="42" fill="#1F4E9E"/>
+<rect x="165.88" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="169.11" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="172.33" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="175.56" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="178.79" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="182.02" y="78" width="6.61" height="42" fill="#13705A"/>
+<rect x="188.47" y="78" width="6.61" height="42" fill="#C4341C"/>
+<rect x="194.93" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="198.16" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="201.38" y="78" width="6.61" height="42" fill="#13705A"/>
+<rect x="207.84" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="211.07" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="214.29" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="217.52" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="220.75" y="78" width="6.61" height="42" fill="#13705A"/>
+<rect x="227.20" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="230.43" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="233.66" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="236.89" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="240.12" y="78" width="3.38" height="42" fill="#1F4E9E"/>
+<rect x="243.34" y="78" width="3.38" height="42" fill="#C4341C"/>
+<rect x="246.57" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="249.80" y="78" width="6.61" height="42" fill="#C4341C"/>
+<rect x="256.25" y="78" width="3.38" height="42" fill="#13705A"/>
+<rect x="259.48" y="78" width="3.38" height="42" fill="#C4341C"/>
+<text x="40" y="142" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">distances 1 to 69 in three colors</text>
+<rect x="40.00" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="43.23" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="46.46" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="52.91" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="56.14" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="59.37" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="62.59" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="65.82" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="69.05" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="72.28" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="75.50" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="81.96" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="85.19" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="88.41" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="91.64" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="94.87" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="101.33" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="104.55" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="107.78" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="114.24" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="120.69" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="123.92" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="127.15" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="130.37" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="133.60" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="136.83" y="172" width="29.20" height="58" fill="#1F4E9E"/>
+<rect x="165.88" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="169.11" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="172.33" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="175.56" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="178.79" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="182.02" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="188.47" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="194.93" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="198.16" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="201.38" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="207.84" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="211.07" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="214.29" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="217.52" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="220.75" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="227.20" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="230.43" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="233.66" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="236.89" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="240.12" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="243.34" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="246.57" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="249.80" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="256.25" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="259.48" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="262.71" y="172" width="226.09" height="58" fill="#C98A12"/>
+<rect x="488.65" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="491.87" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="495.10" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="501.56" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="504.78" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="508.01" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="511.24" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="514.47" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="517.69" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="520.92" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="524.15" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="530.61" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="533.83" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="537.06" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="540.29" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="543.52" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="549.97" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="553.20" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="556.43" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="562.88" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="569.34" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="572.56" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="575.79" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="579.02" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="582.25" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="585.48" y="172" width="29.20" height="58" fill="#1F4E9E"/>
+<rect x="614.52" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="617.75" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="620.98" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="624.21" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="627.44" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="630.66" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="637.12" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="643.57" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="646.80" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="650.03" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="656.48" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="659.71" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="662.94" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="666.17" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="669.39" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="675.85" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="679.08" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="682.31" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="685.53" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="688.76" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="691.99" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="695.22" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="698.44" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="704.90" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="708.13" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="711.35" y="172" width="226.09" height="58" fill="#C98A12"/>
+<rect x="937.29" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="940.52" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="943.75" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="950.20" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="953.43" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="956.66" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="959.88" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="963.11" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="966.34" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="969.57" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="972.80" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="979.25" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="982.48" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="985.71" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="988.93" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="992.16" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="998.62" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1001.84" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1005.07" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="1011.53" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="1017.98" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1021.21" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1024.44" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1027.67" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1030.89" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1034.12" y="172" width="29.20" height="58" fill="#1F4E9E"/>
+<rect x="1063.17" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1066.40" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1069.63" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1072.85" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1076.08" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1079.31" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="1085.76" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="1092.22" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1095.45" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1098.67" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="1105.13" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1108.36" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1111.59" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1114.81" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1118.04" y="172" width="6.61" height="58" fill="#13705A"/>
+<rect x="1124.50" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1127.72" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1130.95" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1134.18" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1137.41" y="172" width="3.38" height="58" fill="#1F4E9E"/>
+<rect x="1140.63" y="172" width="3.38" height="58" fill="#C4341C"/>
+<rect x="1143.86" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1147.09" y="172" width="6.61" height="58" fill="#C4341C"/>
+<rect x="1153.54" y="172" width="3.38" height="58" fill="#13705A"/>
+<rect x="1156.77" y="172" width="3.38" height="58" fill="#C4341C"/>
+<text x="151.4" y="256" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">copy</text>
+<text x="375.7" y="256" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">new color</text>
+<text x="600" y="256" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">copy</text>
+<text x="824.3" y="256" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">new color</text>
+<text x="1048.6" y="256" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">copy</text>
+<text x="40" y="288" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">Each copy repeats the old coloring; a distance in a gap gets the new color. If x, y and y − x share an old color, their positions inside the</text>
+<text x="40" y="310" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">copies satisfy the same relation in the old coloring, so its two-coloring of each neighborhood carries over.</text>
+<path d="M40 342H1160" stroke="#CFC4AE"/>
+<text x="40" y="386" font-family="Newsreader, Georgia, serif" font-size="21" fill="#1B1F3B" text-anchor="start" font-weight="600">The step from M to 5M vertices, copy against copy</text>
+<text x="56" y="469" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">1</text>
+<text x="93" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">1</text>
+<rect x="70" y="440" width="44" height="44" fill="none" stroke="#CFC4AE"/>
+<rect x="116" y="440" width="44" height="44" fill="#13705A"/>
+<text x="138" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="162" y="440" width="44" height="44" fill="#13705A"/>
+<text x="184" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="208" y="440" width="44" height="44" fill="#1F4E9E"/>
+<text x="230" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="254" y="440" width="44" height="44" fill="#1F4E9E"/>
+<text x="276" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="56" y="515" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">2</text>
+<text x="139" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">2</text>
+<rect x="70" y="486" width="44" height="44" fill="#13705A"/>
+<text x="92" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="116" y="486" width="44" height="44" fill="none" stroke="#CFC4AE"/>
+<rect x="162" y="486" width="44" height="44" fill="#1F4E9E"/>
+<text x="184" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="208" y="486" width="44" height="44" fill="#1F4E9E"/>
+<text x="230" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="254" y="486" width="44" height="44" fill="#13705A"/>
+<text x="276" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="56" y="561" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">3</text>
+<text x="185" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">3</text>
+<rect x="70" y="532" width="44" height="44" fill="#13705A"/>
+<text x="92" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="116" y="532" width="44" height="44" fill="#1F4E9E"/>
+<text x="138" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="162" y="532" width="44" height="44" fill="none" stroke="#CFC4AE"/>
+<rect x="208" y="532" width="44" height="44" fill="#13705A"/>
+<text x="230" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="254" y="532" width="44" height="44" fill="#13705A"/>
+<text x="276" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="56" y="607" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">4</text>
+<text x="231" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">4</text>
+<rect x="70" y="578" width="44" height="44" fill="#1F4E9E"/>
+<text x="92" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="116" y="578" width="44" height="44" fill="#1F4E9E"/>
+<text x="138" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="162" y="578" width="44" height="44" fill="#13705A"/>
+<text x="184" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="208" y="578" width="44" height="44" fill="none" stroke="#CFC4AE"/>
+<rect x="254" y="578" width="44" height="44" fill="#13705A"/>
+<text x="276" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="56" y="653" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">5</text>
+<text x="277" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">5</text>
+<rect x="70" y="624" width="44" height="44" fill="#1F4E9E"/>
+<text x="92" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="116" y="624" width="44" height="44" fill="#13705A"/>
+<text x="138" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="162" y="624" width="44" height="44" fill="#13705A"/>
+<text x="184" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="208" y="624" width="44" height="44" fill="#13705A"/>
+<text x="230" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="254" y="624" width="44" height="44" fill="none" stroke="#CFC4AE"/>
+<text x="70" y="694" font-family="Newsreader, Georgia, serif" font-size="15" fill="#1B1F3B" text-anchor="start">Same base vertex</text>
+<text x="70" y="715" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">two copies of one vertex</text>
+<text x="396" y="469" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">1</text>
+<text x="433" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">1</text>
+<rect x="410" y="440" width="44" height="44" fill="#C4341C"/>
+<text x="432" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="456" y="440" width="44" height="44" fill="#C4341C"/>
+<text x="478" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="502" y="440" width="44" height="44" fill="#C4341C"/>
+<text x="524" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="548" y="440" width="44" height="44" fill="#13705A"/>
+<text x="570" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="594" y="440" width="44" height="44" fill="#C4341C"/>
+<text x="616" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="396" y="515" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">2</text>
+<text x="479" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">2</text>
+<rect x="410" y="486" width="44" height="44" fill="#C4341C"/>
+<text x="432" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="456" y="486" width="44" height="44" fill="#C4341C"/>
+<text x="478" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="502" y="486" width="44" height="44" fill="#C4341C"/>
+<text x="524" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="548" y="486" width="44" height="44" fill="#C4341C"/>
+<text x="570" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="594" y="486" width="44" height="44" fill="#C4341C"/>
+<text x="616" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="396" y="561" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">3</text>
+<text x="525" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">3</text>
+<rect x="410" y="532" width="44" height="44" fill="#C4341C"/>
+<text x="432" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="456" y="532" width="44" height="44" fill="#C4341C"/>
+<text x="478" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="502" y="532" width="44" height="44" fill="#C4341C"/>
+<text x="524" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="548" y="532" width="44" height="44" fill="#C4341C"/>
+<text x="570" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="594" y="532" width="44" height="44" fill="#C4341C"/>
+<text x="616" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="396" y="607" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">4</text>
+<text x="571" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">4</text>
+<rect x="410" y="578" width="44" height="44" fill="#13705A"/>
+<text x="432" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="456" y="578" width="44" height="44" fill="#C4341C"/>
+<text x="478" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="502" y="578" width="44" height="44" fill="#C4341C"/>
+<text x="524" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="548" y="578" width="44" height="44" fill="#C4341C"/>
+<text x="570" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="594" y="578" width="44" height="44" fill="#C4341C"/>
+<text x="616" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="396" y="653" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">5</text>
+<text x="617" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">5</text>
+<rect x="410" y="624" width="44" height="44" fill="#C4341C"/>
+<text x="432" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="456" y="624" width="44" height="44" fill="#C4341C"/>
+<text x="478" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="502" y="624" width="44" height="44" fill="#C4341C"/>
+<text x="524" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="548" y="624" width="44" height="44" fill="#C4341C"/>
+<text x="570" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="594" y="624" width="44" height="44" fill="#C4341C"/>
+<text x="616" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="410" y="694" font-family="Newsreader, Georgia, serif" font-size="15" fill="#1B1F3B" text-anchor="start">Base edge of color 1</text>
+<text x="410" y="715" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">replaced as shown</text>
+<text x="736" y="469" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">1</text>
+<text x="773" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">1</text>
+<rect x="750" y="440" width="44" height="44" fill="#1F4E9E"/>
+<text x="772" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="796" y="440" width="44" height="44" fill="#13705A"/>
+<text x="818" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="842" y="440" width="44" height="44" fill="#1F4E9E"/>
+<text x="864" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="888" y="440" width="44" height="44" fill="#13705A"/>
+<text x="910" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="934" y="440" width="44" height="44" fill="#13705A"/>
+<text x="956" y="468" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="736" y="515" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">2</text>
+<text x="819" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">2</text>
+<rect x="750" y="486" width="44" height="44" fill="#13705A"/>
+<text x="772" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="796" y="486" width="44" height="44" fill="#1F4E9E"/>
+<text x="818" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="842" y="486" width="44" height="44" fill="#13705A"/>
+<text x="864" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="888" y="486" width="44" height="44" fill="#13705A"/>
+<text x="910" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="934" y="486" width="44" height="44" fill="#1F4E9E"/>
+<text x="956" y="514" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="736" y="561" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">3</text>
+<text x="865" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">3</text>
+<rect x="750" y="532" width="44" height="44" fill="#1F4E9E"/>
+<text x="772" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="796" y="532" width="44" height="44" fill="#13705A"/>
+<text x="818" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="842" y="532" width="44" height="44" fill="#13705A"/>
+<text x="864" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="888" y="532" width="44" height="44" fill="#1F4E9E"/>
+<text x="910" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="934" y="532" width="44" height="44" fill="#1F4E9E"/>
+<text x="956" y="560" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="736" y="607" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">4</text>
+<text x="911" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">4</text>
+<rect x="750" y="578" width="44" height="44" fill="#13705A"/>
+<text x="772" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="796" y="578" width="44" height="44" fill="#13705A"/>
+<text x="818" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="842" y="578" width="44" height="44" fill="#1F4E9E"/>
+<text x="864" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="888" y="578" width="44" height="44" fill="#1F4E9E"/>
+<text x="910" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="934" y="578" width="44" height="44" fill="#1F4E9E"/>
+<text x="956" y="606" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="736" y="653" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="end">5</text>
+<text x="957" y="430" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="middle">5</text>
+<rect x="750" y="624" width="44" height="44" fill="#13705A"/>
+<text x="772" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="796" y="624" width="44" height="44" fill="#1F4E9E"/>
+<text x="818" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="842" y="624" width="44" height="44" fill="#1F4E9E"/>
+<text x="864" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="888" y="624" width="44" height="44" fill="#1F4E9E"/>
+<text x="910" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="934" y="624" width="44" height="44" fill="#13705A"/>
+<text x="956" y="652" font-family="Newsreader, Georgia, serif" font-size="16" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="750" y="694" font-family="Newsreader, Georgia, serif" font-size="15" fill="#1B1F3B" text-anchor="start">Base edge of color 2</text>
+<text x="750" y="715" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">replaced as shown</text>
+<text x="1016" y="470" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">A base edge of color</text>
+<text x="1016" y="491" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">3 or higher keeps its</text>
+<text x="1016" y="512" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">color, renumbered by</text>
+<text x="1016" y="533" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">one, in every pair</text>
+<text x="1016" y="554" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">of copies.</text>
+</svg><figcaption>Figure 1. Above: the lift of the coloring of order 70, written on distances. Below: the tables of the step in Section 5.</figcaption></figure>
+<p>Starting from the one-color coloring of \(K_3\), the lift gives orders \((5^k+1)/2=3,13,63,313,\dots\) A better start is a cyclic coloring of order 70 in three colors. Its color classes, on distances \(\min(d,70-d)\), are
+\[\{1,3,4,6,8,11,15,22,23,27,30\},\quad\{7,10,14,17,20,26,29,31,\dots,35\},\quad\text{and the rest.}\]</p>
+<div class="thm"><p><b>Corollary 4.3</b> (<code>locbip_all_k_base5_from70</code>, <code>even_wheel_ramsey_all_k_base5</code>)<b>.</b> For \(k\ge3\) there is a locally bipartite cyclic \(k\)-coloring of order \(L(k)=\frac{139\cdot5^{k-3}+1}{2}\), that is \(70,348,1738,8688,43438,\dots\) For \(k\ge4\) and \(m\ge2\),
+\[R_k(W_{2m})\ge L(k-1)\,(2m-1)+1.\]</p></div>
+<p>For \(m=2\) the wheel is \(K_4\), and larger bounds are known. With Proposition 4.2, the coloring of order 70 combined with itself gives a locally bipartite 6-coloring of order \((139^2+1)/2=9661\), larger than \(L(6)=8688\). Repeating this raises the rate from \(5\) to \(139^{1/3}\approx5.180\). We checked the case of order 9661 by computer. It is not among the formalized theorems.</p>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" role="img" aria-labelledby="t01 d01"><title id="t01">Three color classes and two neighborhoods</title><desc id="d01">The locally bipartite coloring of order 70, one ring for each color, and the neighborhoods of vertex 0 in that coloring and in the cubic-residue coloring of order 127.</desc>
+<text x="40" y="46" font-family="Newsreader, Georgia, serif" font-size="21" fill="#1B1F3B" text-anchor="start" font-weight="600">The locally bipartite coloring of order 70, one ring for each color</text>
+<path d="M215 85L229.8 85.7M215 85L258.9 90.9M215 85L273 95.5M215 85L299.6 108.4M215 85L323.6 125.7M215 85L352.7 159.1M215 85L375.9 213.3M215 85L366.7 314.8M215 85L360.3 328.2M215 85L323.6 374.3M215 85L286.6 398.7M215 85L143.4 398.7M215 85L106.4 374.3M215 85L69.7 328.2M215 85L63.3 314.8M215 85L54.1 213.3M215 85L77.3 159.1M215 85L106.4 125.7M215 85L130.4 108.4M215 85L157 95.5M215 85L171.1 90.9M215 85L200.2 85.7M229.8 85.7L244.5 87.7M229.8 85.7L273 95.5M229.8 85.7L286.6 101.3M229.8 85.7L312 116.5M229.8 85.7L334.3 136M229.8 85.7L360.3 171.8M229.8 85.7L378.5 227.9M229.8 85.7L360.3 328.2M229.8 85.7L352.7 340.9M229.8 85.7L312 383.5M229.8 85.7L273 404.5M229.8 85.7L130.4 391.6M229.8 85.7L95.7 364M229.8 85.7L63.3 314.8M229.8 85.7L58.1 301M229.8 85.7L58.1 199M229.8 85.7L86 147.1M229.8 85.7L118 116.5M229.8 85.7L143.4 101.3M229.8 85.7L171.1 90.9M229.8 85.7L185.5 87.7M244.5 87.7L258.9 90.9M244.5 87.7L286.6 101.3M244.5 87.7L299.6 108.4M244.5 87.7L323.6 125.7M244.5 87.7L344 147.1M244.5 87.7L366.7 185.2M244.5 87.7L379.8 242.6M244.5 87.7L352.7 340.9M244.5 87.7L344 352.9M244.5 87.7L299.6 391.6M244.5 87.7L258.9 409.1M244.5 87.7L118 383.5M244.5 87.7L86 352.9M244.5 87.7L58.1 301M244.5 87.7L54.1 286.7M244.5 87.7L63.3 185.2M244.5 87.7L95.7 136M244.5 87.7L130.4 108.4M244.5 87.7L157 95.5M244.5 87.7L185.5 87.7M244.5 87.7L200.2 85.7M258.9 90.9L273 95.5M258.9 90.9L299.6 108.4M258.9 90.9L312 116.5M258.9 90.9L334.3 136M258.9 90.9L352.7 159.1M258.9 90.9L371.9 199M258.9 90.9L379.8 257.4M258.9 90.9L344 352.9M258.9 90.9L334.3 364M258.9 90.9L286.6 398.7M258.9 90.9L244.5 412.3M258.9 90.9L106.4 374.3M258.9 90.9L77.3 340.9M258.9 90.9L54.1 286.7M258.9 90.9L51.5 272.1M258.9 90.9L69.7 171.8M258.9 90.9L106.4 125.7M258.9 90.9L143.4 101.3M258.9 90.9L171.1 90.9M258.9 90.9L200.2 85.7M273 95.5L286.6 101.3M273 95.5L312 116.5M273 95.5L323.6 125.7M273 95.5L344 147.1M273 95.5L360.3 171.8M273 95.5L375.9 213.3M273 95.5L378.5 272.1M273 95.5L334.3 364M273 95.5L323.6 374.3M273 95.5L273 404.5M273 95.5L229.8 414.3M273 95.5L95.7 364M273 95.5L69.7 328.2M273 95.5L51.5 272.1M273 95.5L50.2 257.4M273 95.5L77.3 159.1M273 95.5L118 116.5M273 95.5L157 95.5M273 95.5L185.5 87.7M286.6 101.3L299.6 108.4M286.6 101.3L323.6 125.7M286.6 101.3L334.3 136M286.6 101.3L352.7 159.1M286.6 101.3L366.7 185.2M286.6 101.3L378.5 227.9M286.6 101.3L375.9 286.7M286.6 101.3L323.6 374.3M286.6 101.3L312 383.5M286.6 101.3L258.9 409.1M286.6 101.3L215 415M286.6 101.3L86 352.9M286.6 101.3L63.3 314.8M286.6 101.3L50.2 257.4M286.6 101.3L50.2 242.6M286.6 101.3L86 147.1M286.6 101.3L130.4 108.4M286.6 101.3L171.1 90.9M286.6 101.3L200.2 85.7M299.6 108.4L312 116.5M299.6 108.4L334.3 136M299.6 108.4L344 147.1M299.6 108.4L360.3 171.8M299.6 108.4L371.9 199M299.6 108.4L379.8 242.6M299.6 108.4L371.9 301M299.6 108.4L312 383.5M299.6 108.4L299.6 391.6M299.6 108.4L244.5 412.3M299.6 108.4L200.2 414.3M299.6 108.4L77.3 340.9M299.6 108.4L58.1 301M299.6 108.4L50.2 242.6M299.6 108.4L51.5 227.9M299.6 108.4L95.7 136M299.6 108.4L143.4 101.3M299.6 108.4L185.5 87.7M312 116.5L323.6 125.7M312 116.5L344 147.1M312 116.5L352.7 159.1M312 116.5L366.7 185.2M312 116.5L375.9 213.3M312 116.5L379.8 257.4M312 116.5L366.7 314.8M312 116.5L299.6 391.6M312 116.5L286.6 398.7M312 116.5L229.8 414.3M312 116.5L185.5 412.3M312 116.5L69.7 328.2M312 116.5L54.1 286.7M312 116.5L51.5 227.9M312 116.5L54.1 213.3M312 116.5L106.4 125.7M312 116.5L157 95.5M312 116.5L200.2 85.7M323.6 125.7L334.3 136M323.6 125.7L352.7 159.1M323.6 125.7L360.3 171.8M323.6 125.7L371.9 199M323.6 125.7L378.5 227.9M323.6 125.7L378.5 272.1M323.6 125.7L360.3 328.2M323.6 125.7L286.6 398.7M323.6 125.7L273 404.5M323.6 125.7L215 415M323.6 125.7L171.1 409.1M323.6 125.7L63.3 314.8M323.6 125.7L51.5 272.1M323.6 125.7L54.1 213.3M323.6 125.7L58.1 199M323.6 125.7L118 116.5M323.6 125.7L171.1 90.9M334.3 136L344 147.1M334.3 136L360.3 171.8M334.3 136L366.7 185.2M334.3 136L375.9 213.3M334.3 136L379.8 242.6M334.3 136L375.9 286.7M334.3 136L352.7 340.9M334.3 136L273 404.5M334.3 136L258.9 409.1M334.3 136L200.2 414.3M334.3 136L157 404.5M334.3 136L58.1 301M334.3 136L50.2 257.4M334.3 136L58.1 199M334.3 136L63.3 185.2M334.3 136L130.4 108.4M334.3 136L185.5 87.7M344 147.1L352.7 159.1M344 147.1L366.7 185.2M344 147.1L371.9 199M344 147.1L378.5 227.9M344 147.1L379.8 257.4M344 147.1L371.9 301M344 147.1L344 352.9M344 147.1L258.9 409.1M344 147.1L244.5 412.3M344 147.1L185.5 412.3M344 147.1L143.4 398.7M344 147.1L54.1 286.7M344 147.1L50.2 242.6M344 147.1L63.3 185.2M344 147.1L69.7 171.8M344 147.1L143.4 101.3M344 147.1L200.2 85.7M352.7 159.1L360.3 171.8M352.7 159.1L371.9 199M352.7 159.1L375.9 213.3M352.7 159.1L379.8 242.6M352.7 159.1L378.5 272.1M352.7 159.1L366.7 314.8M352.7 159.1L334.3 364M352.7 159.1L244.5 412.3M352.7 159.1L229.8 414.3M352.7 159.1L171.1 409.1M352.7 159.1L130.4 391.6M352.7 159.1L51.5 272.1M352.7 159.1L51.5 227.9M352.7 159.1L69.7 171.8M352.7 159.1L77.3 159.1M352.7 159.1L157 95.5M360.3 171.8L366.7 185.2M360.3 171.8L375.9 213.3M360.3 171.8L378.5 227.9M360.3 171.8L379.8 257.4M360.3 171.8L375.9 286.7M360.3 171.8L360.3 328.2M360.3 171.8L323.6 374.3M360.3 171.8L229.8 414.3M360.3 171.8L215 415M360.3 171.8L157 404.5M360.3 171.8L118 383.5M360.3 171.8L50.2 257.4M360.3 171.8L54.1 213.3M360.3 171.8L77.3 159.1M360.3 171.8L86 147.1M360.3 171.8L171.1 90.9M366.7 185.2L371.9 199M366.7 185.2L378.5 227.9M366.7 185.2L379.8 242.6M366.7 185.2L378.5 272.1M366.7 185.2L371.9 301M366.7 185.2L352.7 340.9M366.7 185.2L312 383.5M366.7 185.2L215 415M366.7 185.2L200.2 414.3M366.7 185.2L143.4 398.7M366.7 185.2L106.4 374.3M366.7 185.2L50.2 242.6M366.7 185.2L58.1 199M366.7 185.2L86 147.1M366.7 185.2L95.7 136M366.7 185.2L185.5 87.7M371.9 199L375.9 213.3M371.9 199L379.8 242.6M371.9 199L379.8 257.4M371.9 199L375.9 286.7M371.9 199L366.7 314.8M371.9 199L344 352.9M371.9 199L299.6 391.6M371.9 199L200.2 414.3M371.9 199L185.5 412.3M371.9 199L130.4 391.6M371.9 199L95.7 364M371.9 199L51.5 227.9M371.9 199L63.3 185.2M371.9 199L95.7 136M371.9 199L106.4 125.7M371.9 199L200.2 85.7M375.9 213.3L378.5 227.9M375.9 213.3L379.8 257.4M375.9 213.3L378.5 272.1M375.9 213.3L371.9 301M375.9 213.3L360.3 328.2M375.9 213.3L334.3 364M375.9 213.3L286.6 398.7M375.9 213.3L185.5 412.3M375.9 213.3L171.1 409.1M375.9 213.3L118 383.5M375.9 213.3L86 352.9M375.9 213.3L54.1 213.3M375.9 213.3L69.7 171.8M375.9 213.3L106.4 125.7M375.9 213.3L118 116.5M378.5 227.9L379.8 242.6M378.5 227.9L378.5 272.1M378.5 227.9L375.9 286.7M378.5 227.9L366.7 314.8M378.5 227.9L352.7 340.9M378.5 227.9L323.6 374.3M378.5 227.9L273 404.5M378.5 227.9L171.1 409.1M378.5 227.9L157 404.5M378.5 227.9L106.4 374.3M378.5 227.9L77.3 340.9M378.5 227.9L58.1 199M378.5 227.9L77.3 159.1M378.5 227.9L118 116.5M378.5 227.9L130.4 108.4M379.8 242.6L379.8 257.4M379.8 242.6L375.9 286.7M379.8 242.6L371.9 301M379.8 242.6L360.3 328.2M379.8 242.6L344 352.9M379.8 242.6L312 383.5M379.8 242.6L258.9 409.1M379.8 242.6L157 404.5M379.8 242.6L143.4 398.7M379.8 242.6L95.7 364M379.8 242.6L69.7 328.2M379.8 242.6L63.3 185.2M379.8 242.6L86 147.1M379.8 242.6L130.4 108.4M379.8 242.6L143.4 101.3M379.8 257.4L378.5 272.1M379.8 257.4L371.9 301M379.8 257.4L366.7 314.8M379.8 257.4L352.7 340.9M379.8 257.4L334.3 364M379.8 257.4L299.6 391.6M379.8 257.4L244.5 412.3M379.8 257.4L143.4 398.7M379.8 257.4L130.4 391.6M379.8 257.4L86 352.9M379.8 257.4L63.3 314.8M379.8 257.4L69.7 171.8M379.8 257.4L95.7 136M379.8 257.4L143.4 101.3M379.8 257.4L157 95.5M378.5 272.1L375.9 286.7M378.5 272.1L366.7 314.8M378.5 272.1L360.3 328.2M378.5 272.1L344 352.9M378.5 272.1L323.6 374.3M378.5 272.1L286.6 398.7M378.5 272.1L229.8 414.3M378.5 272.1L130.4 391.6M378.5 272.1L118 383.5M378.5 272.1L77.3 340.9M378.5 272.1L58.1 301M378.5 272.1L77.3 159.1M378.5 272.1L106.4 125.7M378.5 272.1L157 95.5M378.5 272.1L171.1 90.9M375.9 286.7L371.9 301M375.9 286.7L360.3 328.2M375.9 286.7L352.7 340.9M375.9 286.7L334.3 364M375.9 286.7L312 383.5M375.9 286.7L273 404.5M375.9 286.7L215 415M375.9 286.7L118 383.5M375.9 286.7L106.4 374.3M375.9 286.7L69.7 328.2M375.9 286.7L54.1 286.7M375.9 286.7L86 147.1M375.9 286.7L118 116.5M375.9 286.7L171.1 90.9M375.9 286.7L185.5 87.7M371.9 301L366.7 314.8M371.9 301L352.7 340.9M371.9 301L344 352.9M371.9 301L323.6 374.3M371.9 301L299.6 391.6M371.9 301L258.9 409.1M371.9 301L200.2 414.3M371.9 301L106.4 374.3M371.9 301L95.7 364M371.9 301L63.3 314.8M371.9 301L51.5 272.1M371.9 301L95.7 136M371.9 301L130.4 108.4M371.9 301L185.5 87.7M371.9 301L200.2 85.7M366.7 314.8L360.3 328.2M366.7 314.8L344 352.9M366.7 314.8L334.3 364M366.7 314.8L312 383.5M366.7 314.8L286.6 398.7M366.7 314.8L244.5 412.3M366.7 314.8L185.5 412.3M366.7 314.8L95.7 364M366.7 314.8L86 352.9M366.7 314.8L58.1 301M366.7 314.8L50.2 257.4M366.7 314.8L106.4 125.7M366.7 314.8L143.4 101.3M366.7 314.8L200.2 85.7M360.3 328.2L352.7 340.9M360.3 328.2L334.3 364M360.3 328.2L323.6 374.3M360.3 328.2L299.6 391.6M360.3 328.2L273 404.5M360.3 328.2L229.8 414.3M360.3 328.2L171.1 409.1M360.3 328.2L86 352.9M360.3 328.2L77.3 340.9M360.3 328.2L54.1 286.7M360.3 328.2L50.2 242.6M360.3 328.2L118 116.5M360.3 328.2L157 95.5M352.7 340.9L344 352.9M352.7 340.9L323.6 374.3M352.7 340.9L312 383.5M352.7 340.9L286.6 398.7M352.7 340.9L258.9 409.1M352.7 340.9L215 415M352.7 340.9L157 404.5M352.7 340.9L77.3 340.9M352.7 340.9L69.7 328.2M352.7 340.9L51.5 272.1M352.7 340.9L51.5 227.9M352.7 340.9L130.4 108.4M352.7 340.9L171.1 90.9M344 352.9L334.3 364M344 352.9L312 383.5M344 352.9L299.6 391.6M344 352.9L273 404.5M344 352.9L244.5 412.3M344 352.9L200.2 414.3M344 352.9L143.4 398.7M344 352.9L69.7 328.2M344 352.9L63.3 314.8M344 352.9L50.2 257.4M344 352.9L54.1 213.3M344 352.9L143.4 101.3M344 352.9L185.5 87.7M334.3 364L323.6 374.3M334.3 364L299.6 391.6M334.3 364L286.6 398.7M334.3 364L258.9 409.1M334.3 364L229.8 414.3M334.3 364L185.5 412.3M334.3 364L130.4 391.6M334.3 364L63.3 314.8M334.3 364L58.1 301M334.3 364L50.2 242.6M334.3 364L58.1 199M334.3 364L157 95.5M334.3 364L200.2 85.7M323.6 374.3L312 383.5M323.6 374.3L286.6 398.7M323.6 374.3L273 404.5M323.6 374.3L244.5 412.3M323.6 374.3L215 415M323.6 374.3L171.1 409.1M323.6 374.3L118 383.5M323.6 374.3L58.1 301M323.6 374.3L54.1 286.7M323.6 374.3L51.5 227.9M323.6 374.3L63.3 185.2M323.6 374.3L171.1 90.9M312 383.5L299.6 391.6M312 383.5L273 404.5M312 383.5L258.9 409.1M312 383.5L229.8 414.3M312 383.5L200.2 414.3M312 383.5L157 404.5M312 383.5L106.4 374.3M312 383.5L54.1 286.7M312 383.5L51.5 272.1M312 383.5L54.1 213.3M312 383.5L69.7 171.8M312 383.5L185.5 87.7M299.6 391.6L286.6 398.7M299.6 391.6L258.9 409.1M299.6 391.6L244.5 412.3M299.6 391.6L215 415M299.6 391.6L185.5 412.3M299.6 391.6L143.4 398.7M299.6 391.6L95.7 364M299.6 391.6L51.5 272.1M299.6 391.6L50.2 257.4M299.6 391.6L58.1 199M299.6 391.6L77.3 159.1M299.6 391.6L200.2 85.7M286.6 398.7L273 404.5M286.6 398.7L244.5 412.3M286.6 398.7L229.8 414.3M286.6 398.7L200.2 414.3M286.6 398.7L171.1 409.1M286.6 398.7L130.4 391.6M286.6 398.7L86 352.9M286.6 398.7L50.2 257.4M286.6 398.7L50.2 242.6M286.6 398.7L63.3 185.2M286.6 398.7L86 147.1M273 404.5L258.9 409.1M273 404.5L229.8 414.3M273 404.5L215 415M273 404.5L185.5 412.3M273 404.5L157 404.5M273 404.5L118 383.5M273 404.5L77.3 340.9M273 404.5L50.2 242.6M273 404.5L51.5 227.9M273 404.5L69.7 171.8M273 404.5L95.7 136M258.9 409.1L244.5 412.3M258.9 409.1L215 415M258.9 409.1L200.2 414.3M258.9 409.1L171.1 409.1M258.9 409.1L143.4 398.7M258.9 409.1L106.4 374.3M258.9 409.1L69.7 328.2M258.9 409.1L51.5 227.9M258.9 409.1L54.1 213.3M258.9 409.1L77.3 159.1M258.9 409.1L106.4 125.7M244.5 412.3L229.8 414.3M244.5 412.3L200.2 414.3M244.5 412.3L185.5 412.3M244.5 412.3L157 404.5M244.5 412.3L130.4 391.6M244.5 412.3L95.7 364M244.5 412.3L63.3 314.8M244.5 412.3L54.1 213.3M244.5 412.3L58.1 199M244.5 412.3L86 147.1M244.5 412.3L118 116.5M229.8 414.3L215 415M229.8 414.3L185.5 412.3M229.8 414.3L171.1 409.1M229.8 414.3L143.4 398.7M229.8 414.3L118 383.5M229.8 414.3L86 352.9M229.8 414.3L58.1 301M229.8 414.3L58.1 199M229.8 414.3L63.3 185.2M229.8 414.3L95.7 136M229.8 414.3L130.4 108.4M215 415L200.2 414.3M215 415L171.1 409.1M215 415L157 404.5M215 415L130.4 391.6M215 415L106.4 374.3M215 415L77.3 340.9M215 415L54.1 286.7M215 415L63.3 185.2M215 415L69.7 171.8M215 415L106.4 125.7M215 415L143.4 101.3M200.2 414.3L185.5 412.3M200.2 414.3L157 404.5M200.2 414.3L143.4 398.7M200.2 414.3L118 383.5M200.2 414.3L95.7 364M200.2 414.3L69.7 328.2M200.2 414.3L51.5 272.1M200.2 414.3L69.7 171.8M200.2 414.3L77.3 159.1M200.2 414.3L118 116.5M200.2 414.3L157 95.5M185.5 412.3L171.1 409.1M185.5 412.3L143.4 398.7M185.5 412.3L130.4 391.6M185.5 412.3L106.4 374.3M185.5 412.3L86 352.9M185.5 412.3L63.3 314.8M185.5 412.3L50.2 257.4M185.5 412.3L77.3 159.1M185.5 412.3L86 147.1M185.5 412.3L130.4 108.4M185.5 412.3L171.1 90.9M171.1 409.1L157 404.5M171.1 409.1L130.4 391.6M171.1 409.1L118 383.5M171.1 409.1L95.7 364M171.1 409.1L77.3 340.9M171.1 409.1L58.1 301M171.1 409.1L50.2 242.6M171.1 409.1L86 147.1M171.1 409.1L95.7 136M171.1 409.1L143.4 101.3M171.1 409.1L185.5 87.7M157 404.5L143.4 398.7M157 404.5L118 383.5M157 404.5L106.4 374.3M157 404.5L86 352.9M157 404.5L69.7 328.2M157 404.5L54.1 286.7M157 404.5L51.5 227.9M157 404.5L95.7 136M157 404.5L106.4 125.7M157 404.5L157 95.5M157 404.5L200.2 85.7M143.4 398.7L130.4 391.6M143.4 398.7L106.4 374.3M143.4 398.7L95.7 364M143.4 398.7L77.3 340.9M143.4 398.7L63.3 314.8M143.4 398.7L51.5 272.1M143.4 398.7L54.1 213.3M143.4 398.7L106.4 125.7M143.4 398.7L118 116.5M143.4 398.7L171.1 90.9M130.4 391.6L118 383.5M130.4 391.6L95.7 364M130.4 391.6L86 352.9M130.4 391.6L69.7 328.2M130.4 391.6L58.1 301M130.4 391.6L50.2 257.4M130.4 391.6L58.1 199M130.4 391.6L118 116.5M130.4 391.6L130.4 108.4M130.4 391.6L185.5 87.7M118 383.5L106.4 374.3M118 383.5L86 352.9M118 383.5L77.3 340.9M118 383.5L63.3 314.8M118 383.5L54.1 286.7M118 383.5L50.2 242.6M118 383.5L63.3 185.2M118 383.5L130.4 108.4M118 383.5L143.4 101.3M118 383.5L200.2 85.7M106.4 374.3L95.7 364M106.4 374.3L77.3 340.9M106.4 374.3L69.7 328.2M106.4 374.3L58.1 301M106.4 374.3L51.5 272.1M106.4 374.3L51.5 227.9M106.4 374.3L69.7 171.8M106.4 374.3L143.4 101.3M106.4 374.3L157 95.5M95.7 364L86 352.9M95.7 364L69.7 328.2M95.7 364L63.3 314.8M95.7 364L54.1 286.7M95.7 364L50.2 257.4M95.7 364L54.1 213.3M95.7 364L77.3 159.1M95.7 364L157 95.5M95.7 364L171.1 90.9M86 352.9L77.3 340.9M86 352.9L63.3 314.8M86 352.9L58.1 301M86 352.9L51.5 272.1M86 352.9L50.2 242.6M86 352.9L58.1 199M86 352.9L86 147.1M86 352.9L171.1 90.9M86 352.9L185.5 87.7M77.3 340.9L69.7 328.2M77.3 340.9L58.1 301M77.3 340.9L54.1 286.7M77.3 340.9L50.2 257.4M77.3 340.9L51.5 227.9M77.3 340.9L63.3 185.2M77.3 340.9L95.7 136M77.3 340.9L185.5 87.7M77.3 340.9L200.2 85.7M69.7 328.2L63.3 314.8M69.7 328.2L54.1 286.7M69.7 328.2L51.5 272.1M69.7 328.2L50.2 242.6M69.7 328.2L54.1 213.3M69.7 328.2L69.7 171.8M69.7 328.2L106.4 125.7M69.7 328.2L200.2 85.7M63.3 314.8L58.1 301M63.3 314.8L51.5 272.1M63.3 314.8L50.2 257.4M63.3 314.8L51.5 227.9M63.3 314.8L58.1 199M63.3 314.8L77.3 159.1M63.3 314.8L118 116.5M58.1 301L54.1 286.7M58.1 301L50.2 257.4M58.1 301L50.2 242.6M58.1 301L54.1 213.3M58.1 301L63.3 185.2M58.1 301L86 147.1M58.1 301L130.4 108.4M54.1 286.7L51.5 272.1M54.1 286.7L50.2 242.6M54.1 286.7L51.5 227.9M54.1 286.7L58.1 199M54.1 286.7L69.7 171.8M54.1 286.7L95.7 136M54.1 286.7L143.4 101.3M51.5 272.1L50.2 257.4M51.5 272.1L51.5 227.9M51.5 272.1L54.1 213.3M51.5 272.1L63.3 185.2M51.5 272.1L77.3 159.1M51.5 272.1L106.4 125.7M51.5 272.1L157 95.5M50.2 257.4L50.2 242.6M50.2 257.4L54.1 213.3M50.2 257.4L58.1 199M50.2 257.4L69.7 171.8M50.2 257.4L86 147.1M50.2 257.4L118 116.5M50.2 257.4L171.1 90.9M50.2 242.6L51.5 227.9M50.2 242.6L58.1 199M50.2 242.6L63.3 185.2M50.2 242.6L77.3 159.1M50.2 242.6L95.7 136M50.2 242.6L130.4 108.4M50.2 242.6L185.5 87.7M51.5 227.9L54.1 213.3M51.5 227.9L63.3 185.2M51.5 227.9L69.7 171.8M51.5 227.9L86 147.1M51.5 227.9L106.4 125.7M51.5 227.9L143.4 101.3M51.5 227.9L200.2 85.7M54.1 213.3L58.1 199M54.1 213.3L69.7 171.8M54.1 213.3L77.3 159.1M54.1 213.3L95.7 136M54.1 213.3L118 116.5M54.1 213.3L157 95.5M58.1 199L63.3 185.2M58.1 199L77.3 159.1M58.1 199L86 147.1M58.1 199L106.4 125.7M58.1 199L130.4 108.4M58.1 199L171.1 90.9M63.3 185.2L69.7 171.8M63.3 185.2L86 147.1M63.3 185.2L95.7 136M63.3 185.2L118 116.5M63.3 185.2L143.4 101.3M63.3 185.2L185.5 87.7M69.7 171.8L77.3 159.1M69.7 171.8L95.7 136M69.7 171.8L106.4 125.7M69.7 171.8L130.4 108.4M69.7 171.8L157 95.5M69.7 171.8L200.2 85.7M77.3 159.1L86 147.1M77.3 159.1L106.4 125.7M77.3 159.1L118 116.5M77.3 159.1L143.4 101.3M77.3 159.1L171.1 90.9M86 147.1L95.7 136M86 147.1L118 116.5M86 147.1L130.4 108.4M86 147.1L157 95.5M86 147.1L185.5 87.7M95.7 136L106.4 125.7M95.7 136L130.4 108.4M95.7 136L143.4 101.3M95.7 136L171.1 90.9M95.7 136L200.2 85.7M106.4 125.7L118 116.5M106.4 125.7L143.4 101.3M106.4 125.7L157 95.5M106.4 125.7L185.5 87.7M118 116.5L130.4 108.4M118 116.5L157 95.5M118 116.5L171.1 90.9M118 116.5L200.2 85.7M130.4 108.4L143.4 101.3M130.4 108.4L171.1 90.9M130.4 108.4L185.5 87.7M143.4 101.3L157 95.5M143.4 101.3L185.5 87.7M143.4 101.3L200.2 85.7M157 95.5L171.1 90.9M157 95.5L200.2 85.7M171.1 90.9L185.5 87.7M185.5 87.7L200.2 85.7" fill="none" stroke="#C4341C" stroke-width="0.55" stroke-opacity="0.42"/>
+<g fill="#1B1F3B"><circle cx="215" cy="85" r="1.9"/><circle cx="229.8" cy="85.7" r="1.9"/><circle cx="244.5" cy="87.7" r="1.9"/><circle cx="258.9" cy="90.9" r="1.9"/><circle cx="273" cy="95.5" r="1.9"/><circle cx="286.6" cy="101.3" r="1.9"/><circle cx="299.6" cy="108.4" r="1.9"/><circle cx="312" cy="116.5" r="1.9"/><circle cx="323.6" cy="125.7" r="1.9"/><circle cx="334.3" cy="136" r="1.9"/><circle cx="344" cy="147.1" r="1.9"/><circle cx="352.7" cy="159.1" r="1.9"/><circle cx="360.3" cy="171.8" r="1.9"/><circle cx="366.7" cy="185.2" r="1.9"/><circle cx="371.9" cy="199" r="1.9"/><circle cx="375.9" cy="213.3" r="1.9"/><circle cx="378.5" cy="227.9" r="1.9"/><circle cx="379.8" cy="242.6" r="1.9"/><circle cx="379.8" cy="257.4" r="1.9"/><circle cx="378.5" cy="272.1" r="1.9"/><circle cx="375.9" cy="286.7" r="1.9"/><circle cx="371.9" cy="301" r="1.9"/><circle cx="366.7" cy="314.8" r="1.9"/><circle cx="360.3" cy="328.2" r="1.9"/><circle cx="352.7" cy="340.9" r="1.9"/><circle cx="344" cy="352.9" r="1.9"/><circle cx="334.3" cy="364" r="1.9"/><circle cx="323.6" cy="374.3" r="1.9"/><circle cx="312" cy="383.5" r="1.9"/><circle cx="299.6" cy="391.6" r="1.9"/><circle cx="286.6" cy="398.7" r="1.9"/><circle cx="273" cy="404.5" r="1.9"/><circle cx="258.9" cy="409.1" r="1.9"/><circle cx="244.5" cy="412.3" r="1.9"/><circle cx="229.8" cy="414.3" r="1.9"/><circle cx="215" cy="415" r="1.9"/><circle cx="200.2" cy="414.3" r="1.9"/><circle cx="185.5" cy="412.3" r="1.9"/><circle cx="171.1" cy="409.1" r="1.9"/><circle cx="157" cy="404.5" r="1.9"/><circle cx="143.4" cy="398.7" r="1.9"/><circle cx="130.4" cy="391.6" r="1.9"/><circle cx="118" cy="383.5" r="1.9"/><circle cx="106.4" cy="374.3" r="1.9"/><circle cx="95.7" cy="364" r="1.9"/><circle cx="86" cy="352.9" r="1.9"/><circle cx="77.3" cy="340.9" r="1.9"/><circle cx="69.7" cy="328.2" r="1.9"/><circle cx="63.3" cy="314.8" r="1.9"/><circle cx="58.1" cy="301" r="1.9"/><circle cx="54.1" cy="286.7" r="1.9"/><circle cx="51.5" cy="272.1" r="1.9"/><circle cx="50.2" cy="257.4" r="1.9"/><circle cx="50.2" cy="242.6" r="1.9"/><circle cx="51.5" cy="227.9" r="1.9"/><circle cx="54.1" cy="213.3" r="1.9"/><circle cx="58.1" cy="199" r="1.9"/><circle cx="63.3" cy="185.2" r="1.9"/><circle cx="69.7" cy="171.8" r="1.9"/><circle cx="77.3" cy="159.1" r="1.9"/><circle cx="86" cy="147.1" r="1.9"/><circle cx="95.7" cy="136" r="1.9"/><circle cx="106.4" cy="125.7" r="1.9"/><circle cx="118" cy="116.5" r="1.9"/><circle cx="130.4" cy="108.4" r="1.9"/><circle cx="143.4" cy="101.3" r="1.9"/><circle cx="157" cy="95.5" r="1.9"/><circle cx="171.1" cy="90.9" r="1.9"/><circle cx="185.5" cy="87.7" r="1.9"/><circle cx="200.2" cy="85.7" r="1.9"/></g>
+<text x="215" y="448" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">22 neighbors at each vertex</text>
+<path d="M600 85L697 116.5M600 85L729 147.1M600 85L756.9 199M600 85L764.8 242.6M600 85L760.9 286.7M600 85L719.3 364M600 85L684.6 391.6M600 85L658 404.5M600 85L643.9 409.1M600 85L629.5 412.3M600 85L614.8 414.3M600 85L600 415M600 85L585.2 414.3M600 85L570.5 412.3M600 85L556.1 409.1M600 85L542 404.5M600 85L515.4 391.6M600 85L480.7 364M600 85L439.1 286.7M600 85L435.2 242.6M600 85L443.1 199M600 85L471 147.1M600 85L503 116.5M614.8 85.7L708.6 125.7M614.8 85.7L737.7 159.1M614.8 85.7L760.9 213.3M614.8 85.7L764.8 257.4M614.8 85.7L756.9 301M614.8 85.7L708.6 374.3M614.8 85.7L671.6 398.7M614.8 85.7L643.9 409.1M614.8 85.7L629.5 412.3M614.8 85.7L614.8 414.3M614.8 85.7L600 415M614.8 85.7L585.2 414.3M614.8 85.7L570.5 412.3M614.8 85.7L556.1 409.1M614.8 85.7L542 404.5M614.8 85.7L528.4 398.7M614.8 85.7L503 383.5M614.8 85.7L471 352.9M614.8 85.7L436.5 272.1M614.8 85.7L436.5 227.9M614.8 85.7L448.3 185.2M614.8 85.7L480.7 136M614.8 85.7L515.4 108.4M629.5 87.7L719.3 136M629.5 87.7L745.3 171.8M629.5 87.7L763.5 227.9M629.5 87.7L763.5 272.1M629.5 87.7L751.7 314.8M629.5 87.7L697 383.5M629.5 87.7L658 404.5M629.5 87.7L629.5 412.3M629.5 87.7L614.8 414.3M629.5 87.7L600 415M629.5 87.7L585.2 414.3M629.5 87.7L570.5 412.3M629.5 87.7L556.1 409.1M629.5 87.7L542 404.5M629.5 87.7L528.4 398.7M629.5 87.7L515.4 391.6M629.5 87.7L491.4 374.3M629.5 87.7L462.3 340.9M629.5 87.7L435.2 257.4M629.5 87.7L439.1 213.3M629.5 87.7L454.7 171.8M629.5 87.7L491.4 125.7M629.5 87.7L528.4 101.3M643.9 90.9L729 147.1M643.9 90.9L751.7 185.2M643.9 90.9L764.8 242.6M643.9 90.9L760.9 286.7M643.9 90.9L745.3 328.2M643.9 90.9L684.6 391.6M643.9 90.9L643.9 409.1M643.9 90.9L614.8 414.3M643.9 90.9L600 415M643.9 90.9L585.2 414.3M643.9 90.9L570.5 412.3M643.9 90.9L556.1 409.1M643.9 90.9L542 404.5M643.9 90.9L528.4 398.7M643.9 90.9L515.4 391.6M643.9 90.9L503 383.5M643.9 90.9L480.7 364M643.9 90.9L454.7 328.2M643.9 90.9L435.2 242.6M643.9 90.9L443.1 199M643.9 90.9L462.3 159.1M643.9 90.9L503 116.5M643.9 90.9L542 95.5M658 95.5L737.7 159.1M658 95.5L756.9 199M658 95.5L764.8 257.4M658 95.5L756.9 301M658 95.5L737.7 340.9M658 95.5L671.6 398.7M658 95.5L629.5 412.3M658 95.5L600 415M658 95.5L585.2 414.3M658 95.5L570.5 412.3M658 95.5L556.1 409.1M658 95.5L542 404.5M658 95.5L528.4 398.7M658 95.5L515.4 391.6M658 95.5L503 383.5M658 95.5L491.4 374.3M658 95.5L471 352.9M658 95.5L448.3 314.8M658 95.5L436.5 227.9M658 95.5L448.3 185.2M658 95.5L471 147.1M658 95.5L515.4 108.4M658 95.5L556.1 90.9M671.6 101.3L745.3 171.8M671.6 101.3L760.9 213.3M671.6 101.3L763.5 272.1M671.6 101.3L751.7 314.8M671.6 101.3L729 352.9M671.6 101.3L658 404.5M671.6 101.3L614.8 414.3M671.6 101.3L585.2 414.3M671.6 101.3L570.5 412.3M671.6 101.3L556.1 409.1M671.6 101.3L542 404.5M671.6 101.3L528.4 398.7M671.6 101.3L515.4 391.6M671.6 101.3L503 383.5M671.6 101.3L491.4 374.3M671.6 101.3L480.7 364M671.6 101.3L462.3 340.9M671.6 101.3L443.1 301M671.6 101.3L439.1 213.3M671.6 101.3L454.7 171.8M671.6 101.3L480.7 136M671.6 101.3L528.4 101.3M671.6 101.3L570.5 87.7M684.6 108.4L751.7 185.2M684.6 108.4L763.5 227.9M684.6 108.4L760.9 286.7M684.6 108.4L745.3 328.2M684.6 108.4L719.3 364M684.6 108.4L643.9 409.1M684.6 108.4L600 415M684.6 108.4L570.5 412.3M684.6 108.4L556.1 409.1M684.6 108.4L542 404.5M684.6 108.4L528.4 398.7M684.6 108.4L515.4 391.6M684.6 108.4L503 383.5M684.6 108.4L491.4 374.3M684.6 108.4L480.7 364M684.6 108.4L471 352.9M684.6 108.4L454.7 328.2M684.6 108.4L439.1 286.7M684.6 108.4L443.1 199M684.6 108.4L462.3 159.1M684.6 108.4L491.4 125.7M684.6 108.4L542 95.5M684.6 108.4L585.2 85.7M697 116.5L756.9 199M697 116.5L764.8 242.6M697 116.5L756.9 301M697 116.5L737.7 340.9M697 116.5L708.6 374.3M697 116.5L629.5 412.3M697 116.5L585.2 414.3M697 116.5L556.1 409.1M697 116.5L542 404.5M697 116.5L528.4 398.7M697 116.5L515.4 391.6M697 116.5L503 383.5M697 116.5L491.4 374.3M697 116.5L480.7 364M697 116.5L471 352.9M697 116.5L462.3 340.9M697 116.5L448.3 314.8M697 116.5L436.5 272.1M697 116.5L448.3 185.2M697 116.5L471 147.1M697 116.5L503 116.5M697 116.5L556.1 90.9M708.6 125.7L760.9 213.3M708.6 125.7L764.8 257.4M708.6 125.7L751.7 314.8M708.6 125.7L729 352.9M708.6 125.7L697 383.5M708.6 125.7L614.8 414.3M708.6 125.7L570.5 412.3M708.6 125.7L542 404.5M708.6 125.7L528.4 398.7M708.6 125.7L515.4 391.6M708.6 125.7L503 383.5M708.6 125.7L491.4 374.3M708.6 125.7L480.7 364M708.6 125.7L471 352.9M708.6 125.7L462.3 340.9M708.6 125.7L454.7 328.2M708.6 125.7L443.1 301M708.6 125.7L435.2 257.4M708.6 125.7L454.7 171.8M708.6 125.7L480.7 136M708.6 125.7L515.4 108.4M708.6 125.7L570.5 87.7M719.3 136L763.5 227.9M719.3 136L763.5 272.1M719.3 136L745.3 328.2M719.3 136L719.3 364M719.3 136L684.6 391.6M719.3 136L600 415M719.3 136L556.1 409.1M719.3 136L528.4 398.7M719.3 136L515.4 391.6M719.3 136L503 383.5M719.3 136L491.4 374.3M719.3 136L480.7 364M719.3 136L471 352.9M719.3 136L462.3 340.9M719.3 136L454.7 328.2M719.3 136L448.3 314.8M719.3 136L439.1 286.7M719.3 136L435.2 242.6M719.3 136L462.3 159.1M719.3 136L491.4 125.7M719.3 136L528.4 101.3M719.3 136L585.2 85.7M729 147.1L764.8 242.6M729 147.1L760.9 286.7M729 147.1L737.7 340.9M729 147.1L708.6 374.3M729 147.1L671.6 398.7M729 147.1L585.2 414.3M729 147.1L542 404.5M729 147.1L515.4 391.6M729 147.1L503 383.5M729 147.1L491.4 374.3M729 147.1L480.7 364M729 147.1L471 352.9M729 147.1L462.3 340.9M729 147.1L454.7 328.2M729 147.1L448.3 314.8M729 147.1L443.1 301M729 147.1L436.5 272.1M729 147.1L436.5 227.9M729 147.1L471 147.1M729 147.1L503 116.5M729 147.1L542 95.5M737.7 159.1L764.8 257.4M737.7 159.1L756.9 301M737.7 159.1L729 352.9M737.7 159.1L697 383.5M737.7 159.1L658 404.5M737.7 159.1L570.5 412.3M737.7 159.1L528.4 398.7M737.7 159.1L503 383.5M737.7 159.1L491.4 374.3M737.7 159.1L480.7 364M737.7 159.1L471 352.9M737.7 159.1L462.3 340.9M737.7 159.1L454.7 328.2M737.7 159.1L448.3 314.8M737.7 159.1L443.1 301M737.7 159.1L439.1 286.7M737.7 159.1L435.2 257.4M737.7 159.1L439.1 213.3M737.7 159.1L480.7 136M737.7 159.1L515.4 108.4M737.7 159.1L556.1 90.9M745.3 171.8L763.5 272.1M745.3 171.8L751.7 314.8M745.3 171.8L719.3 364M745.3 171.8L684.6 391.6M745.3 171.8L643.9 409.1M745.3 171.8L556.1 409.1M745.3 171.8L515.4 391.6M745.3 171.8L491.4 374.3M745.3 171.8L480.7 364M745.3 171.8L471 352.9M745.3 171.8L462.3 340.9M745.3 171.8L454.7 328.2M745.3 171.8L448.3 314.8M745.3 171.8L443.1 301M745.3 171.8L439.1 286.7M745.3 171.8L436.5 272.1M745.3 171.8L435.2 242.6M745.3 171.8L443.1 199M745.3 171.8L491.4 125.7M745.3 171.8L528.4 101.3M745.3 171.8L570.5 87.7M751.7 185.2L760.9 286.7M751.7 185.2L745.3 328.2M751.7 185.2L708.6 374.3M751.7 185.2L671.6 398.7M751.7 185.2L629.5 412.3M751.7 185.2L542 404.5M751.7 185.2L503 383.5M751.7 185.2L480.7 364M751.7 185.2L471 352.9M751.7 185.2L462.3 340.9M751.7 185.2L454.7 328.2M751.7 185.2L448.3 314.8M751.7 185.2L443.1 301M751.7 185.2L439.1 286.7M751.7 185.2L436.5 272.1M751.7 185.2L435.2 257.4M751.7 185.2L436.5 227.9M751.7 185.2L448.3 185.2M751.7 185.2L503 116.5M751.7 185.2L542 95.5M751.7 185.2L585.2 85.7M756.9 199L756.9 301M756.9 199L737.7 340.9M756.9 199L697 383.5M756.9 199L658 404.5M756.9 199L614.8 414.3M756.9 199L528.4 398.7M756.9 199L491.4 374.3M756.9 199L471 352.9M756.9 199L462.3 340.9M756.9 199L454.7 328.2M756.9 199L448.3 314.8M756.9 199L443.1 301M756.9 199L439.1 286.7M756.9 199L436.5 272.1M756.9 199L435.2 257.4M756.9 199L435.2 242.6M756.9 199L439.1 213.3M756.9 199L454.7 171.8M756.9 199L515.4 108.4M756.9 199L556.1 90.9M760.9 213.3L751.7 314.8M760.9 213.3L729 352.9M760.9 213.3L684.6 391.6M760.9 213.3L643.9 409.1M760.9 213.3L600 415M760.9 213.3L515.4 391.6M760.9 213.3L480.7 364M760.9 213.3L462.3 340.9M760.9 213.3L454.7 328.2M760.9 213.3L448.3 314.8M760.9 213.3L443.1 301M760.9 213.3L439.1 286.7M760.9 213.3L436.5 272.1M760.9 213.3L435.2 257.4M760.9 213.3L435.2 242.6M760.9 213.3L436.5 227.9M760.9 213.3L443.1 199M760.9 213.3L462.3 159.1M760.9 213.3L528.4 101.3M760.9 213.3L570.5 87.7M763.5 227.9L745.3 328.2M763.5 227.9L719.3 364M763.5 227.9L671.6 398.7M763.5 227.9L629.5 412.3M763.5 227.9L585.2 414.3M763.5 227.9L503 383.5M763.5 227.9L471 352.9M763.5 227.9L454.7 328.2M763.5 227.9L448.3 314.8M763.5 227.9L443.1 301M763.5 227.9L439.1 286.7M763.5 227.9L436.5 272.1M763.5 227.9L435.2 257.4M763.5 227.9L435.2 242.6M763.5 227.9L436.5 227.9M763.5 227.9L439.1 213.3M763.5 227.9L448.3 185.2M763.5 227.9L471 147.1M763.5 227.9L542 95.5M763.5 227.9L585.2 85.7M764.8 242.6L737.7 340.9M764.8 242.6L708.6 374.3M764.8 242.6L658 404.5M764.8 242.6L614.8 414.3M764.8 242.6L570.5 412.3M764.8 242.6L491.4 374.3M764.8 242.6L462.3 340.9M764.8 242.6L448.3 314.8M764.8 242.6L443.1 301M764.8 242.6L439.1 286.7M764.8 242.6L436.5 272.1M764.8 242.6L435.2 257.4M764.8 242.6L435.2 242.6M764.8 242.6L436.5 227.9M764.8 242.6L439.1 213.3M764.8 242.6L443.1 199M764.8 242.6L454.7 171.8M764.8 242.6L480.7 136M764.8 242.6L556.1 90.9M764.8 257.4L729 352.9M764.8 257.4L697 383.5M764.8 257.4L643.9 409.1M764.8 257.4L600 415M764.8 257.4L556.1 409.1M764.8 257.4L480.7 364M764.8 257.4L454.7 328.2M764.8 257.4L443.1 301M764.8 257.4L439.1 286.7M764.8 257.4L436.5 272.1M764.8 257.4L435.2 257.4M764.8 257.4L435.2 242.6M764.8 257.4L436.5 227.9M764.8 257.4L439.1 213.3M764.8 257.4L443.1 199M764.8 257.4L448.3 185.2M764.8 257.4L462.3 159.1M764.8 257.4L491.4 125.7M764.8 257.4L570.5 87.7M763.5 272.1L719.3 364M763.5 272.1L684.6 391.6M763.5 272.1L629.5 412.3M763.5 272.1L585.2 414.3M763.5 272.1L542 404.5M763.5 272.1L471 352.9M763.5 272.1L448.3 314.8M763.5 272.1L439.1 286.7M763.5 272.1L436.5 272.1M763.5 272.1L435.2 257.4M763.5 272.1L435.2 242.6M763.5 272.1L436.5 227.9M763.5 272.1L439.1 213.3M763.5 272.1L443.1 199M763.5 272.1L448.3 185.2M763.5 272.1L454.7 171.8M763.5 272.1L471 147.1M763.5 272.1L503 116.5M763.5 272.1L585.2 85.7M760.9 286.7L708.6 374.3M760.9 286.7L671.6 398.7M760.9 286.7L614.8 414.3M760.9 286.7L570.5 412.3M760.9 286.7L528.4 398.7M760.9 286.7L462.3 340.9M760.9 286.7L443.1 301M760.9 286.7L436.5 272.1M760.9 286.7L435.2 257.4M760.9 286.7L435.2 242.6M760.9 286.7L436.5 227.9M760.9 286.7L439.1 213.3M760.9 286.7L443.1 199M760.9 286.7L448.3 185.2M760.9 286.7L454.7 171.8M760.9 286.7L462.3 159.1M760.9 286.7L480.7 136M760.9 286.7L515.4 108.4M756.9 301L697 383.5M756.9 301L658 404.5M756.9 301L600 415M756.9 301L556.1 409.1M756.9 301L515.4 391.6M756.9 301L454.7 328.2M756.9 301L439.1 286.7M756.9 301L435.2 257.4M756.9 301L435.2 242.6M756.9 301L436.5 227.9M756.9 301L439.1 213.3M756.9 301L443.1 199M756.9 301L448.3 185.2M756.9 301L454.7 171.8M756.9 301L462.3 159.1M756.9 301L471 147.1M756.9 301L491.4 125.7M756.9 301L528.4 101.3M751.7 314.8L684.6 391.6M751.7 314.8L643.9 409.1M751.7 314.8L585.2 414.3M751.7 314.8L542 404.5M751.7 314.8L503 383.5M751.7 314.8L448.3 314.8M751.7 314.8L436.5 272.1M751.7 314.8L435.2 242.6M751.7 314.8L436.5 227.9M751.7 314.8L439.1 213.3M751.7 314.8L443.1 199M751.7 314.8L448.3 185.2M751.7 314.8L454.7 171.8M751.7 314.8L462.3 159.1M751.7 314.8L471 147.1M751.7 314.8L480.7 136M751.7 314.8L503 116.5M751.7 314.8L542 95.5M745.3 328.2L671.6 398.7M745.3 328.2L629.5 412.3M745.3 328.2L570.5 412.3M745.3 328.2L528.4 398.7M745.3 328.2L491.4 374.3M745.3 328.2L443.1 301M745.3 328.2L435.2 257.4M745.3 328.2L436.5 227.9M745.3 328.2L439.1 213.3M745.3 328.2L443.1 199M745.3 328.2L448.3 185.2M745.3 328.2L454.7 171.8M745.3 328.2L462.3 159.1M745.3 328.2L471 147.1M745.3 328.2L480.7 136M745.3 328.2L491.4 125.7M745.3 328.2L515.4 108.4M745.3 328.2L556.1 90.9M737.7 340.9L658 404.5M737.7 340.9L614.8 414.3M737.7 340.9L556.1 409.1M737.7 340.9L515.4 391.6M737.7 340.9L480.7 364M737.7 340.9L439.1 286.7M737.7 340.9L435.2 242.6M737.7 340.9L439.1 213.3M737.7 340.9L443.1 199M737.7 340.9L448.3 185.2M737.7 340.9L454.7 171.8M737.7 340.9L462.3 159.1M737.7 340.9L471 147.1M737.7 340.9L480.7 136M737.7 340.9L491.4 125.7M737.7 340.9L503 116.5M737.7 340.9L528.4 101.3M737.7 340.9L570.5 87.7M729 352.9L643.9 409.1M729 352.9L600 415M729 352.9L542 404.5M729 352.9L503 383.5M729 352.9L471 352.9M729 352.9L436.5 272.1M729 352.9L436.5 227.9M729 352.9L443.1 199M729 352.9L448.3 185.2M729 352.9L454.7 171.8M729 352.9L462.3 159.1M729 352.9L471 147.1M729 352.9L480.7 136M729 352.9L491.4 125.7M729 352.9L503 116.5M729 352.9L515.4 108.4M729 352.9L542 95.5M729 352.9L585.2 85.7M719.3 364L629.5 412.3M719.3 364L585.2 414.3M719.3 364L528.4 398.7M719.3 364L491.4 374.3M719.3 364L462.3 340.9M719.3 364L435.2 257.4M719.3 364L439.1 213.3M719.3 364L448.3 185.2M719.3 364L454.7 171.8M719.3 364L462.3 159.1M719.3 364L471 147.1M719.3 364L480.7 136M719.3 364L491.4 125.7M719.3 364L503 116.5M719.3 364L515.4 108.4M719.3 364L528.4 101.3M719.3 364L556.1 90.9M708.6 374.3L614.8 414.3M708.6 374.3L570.5 412.3M708.6 374.3L515.4 391.6M708.6 374.3L480.7 364M708.6 374.3L454.7 328.2M708.6 374.3L435.2 242.6M708.6 374.3L443.1 199M708.6 374.3L454.7 171.8M708.6 374.3L462.3 159.1M708.6 374.3L471 147.1M708.6 374.3L480.7 136M708.6 374.3L491.4 125.7M708.6 374.3L503 116.5M708.6 374.3L515.4 108.4M708.6 374.3L528.4 101.3M708.6 374.3L542 95.5M708.6 374.3L570.5 87.7M697 383.5L600 415M697 383.5L556.1 409.1M697 383.5L503 383.5M697 383.5L471 352.9M697 383.5L448.3 314.8M697 383.5L436.5 227.9M697 383.5L448.3 185.2M697 383.5L462.3 159.1M697 383.5L471 147.1M697 383.5L480.7 136M697 383.5L491.4 125.7M697 383.5L503 116.5M697 383.5L515.4 108.4M697 383.5L528.4 101.3M697 383.5L542 95.5M697 383.5L556.1 90.9M697 383.5L585.2 85.7M684.6 391.6L585.2 414.3M684.6 391.6L542 404.5M684.6 391.6L491.4 374.3M684.6 391.6L462.3 340.9M684.6 391.6L443.1 301M684.6 391.6L439.1 213.3M684.6 391.6L454.7 171.8M684.6 391.6L471 147.1M684.6 391.6L480.7 136M684.6 391.6L491.4 125.7M684.6 391.6L503 116.5M684.6 391.6L515.4 108.4M684.6 391.6L528.4 101.3M684.6 391.6L542 95.5M684.6 391.6L556.1 90.9M684.6 391.6L570.5 87.7M671.6 398.7L570.5 412.3M671.6 398.7L528.4 398.7M671.6 398.7L480.7 364M671.6 398.7L454.7 328.2M671.6 398.7L439.1 286.7M671.6 398.7L443.1 199M671.6 398.7L462.3 159.1M671.6 398.7L480.7 136M671.6 398.7L491.4 125.7M671.6 398.7L503 116.5M671.6 398.7L515.4 108.4M671.6 398.7L528.4 101.3M671.6 398.7L542 95.5M671.6 398.7L556.1 90.9M671.6 398.7L570.5 87.7M671.6 398.7L585.2 85.7M658 404.5L556.1 409.1M658 404.5L515.4 391.6M658 404.5L471 352.9M658 404.5L448.3 314.8M658 404.5L436.5 272.1M658 404.5L448.3 185.2M658 404.5L471 147.1M658 404.5L491.4 125.7M658 404.5L503 116.5M658 404.5L515.4 108.4M658 404.5L528.4 101.3M658 404.5L542 95.5M658 404.5L556.1 90.9M658 404.5L570.5 87.7M658 404.5L585.2 85.7M643.9 409.1L542 404.5M643.9 409.1L503 383.5M643.9 409.1L462.3 340.9M643.9 409.1L443.1 301M643.9 409.1L435.2 257.4M643.9 409.1L454.7 171.8M643.9 409.1L480.7 136M643.9 409.1L503 116.5M643.9 409.1L515.4 108.4M643.9 409.1L528.4 101.3M643.9 409.1L542 95.5M643.9 409.1L556.1 90.9M643.9 409.1L570.5 87.7M643.9 409.1L585.2 85.7M629.5 412.3L528.4 398.7M629.5 412.3L491.4 374.3M629.5 412.3L454.7 328.2M629.5 412.3L439.1 286.7M629.5 412.3L435.2 242.6M629.5 412.3L462.3 159.1M629.5 412.3L491.4 125.7M629.5 412.3L515.4 108.4M629.5 412.3L528.4 101.3M629.5 412.3L542 95.5M629.5 412.3L556.1 90.9M629.5 412.3L570.5 87.7M629.5 412.3L585.2 85.7M614.8 414.3L515.4 391.6M614.8 414.3L480.7 364M614.8 414.3L448.3 314.8M614.8 414.3L436.5 272.1M614.8 414.3L436.5 227.9M614.8 414.3L471 147.1M614.8 414.3L503 116.5M614.8 414.3L528.4 101.3M614.8 414.3L542 95.5M614.8 414.3L556.1 90.9M614.8 414.3L570.5 87.7M614.8 414.3L585.2 85.7M600 415L503 383.5M600 415L471 352.9M600 415L443.1 301M600 415L435.2 257.4M600 415L439.1 213.3M600 415L480.7 136M600 415L515.4 108.4M600 415L542 95.5M600 415L556.1 90.9M600 415L570.5 87.7M600 415L585.2 85.7M585.2 414.3L491.4 374.3M585.2 414.3L462.3 340.9M585.2 414.3L439.1 286.7M585.2 414.3L435.2 242.6M585.2 414.3L443.1 199M585.2 414.3L491.4 125.7M585.2 414.3L528.4 101.3M585.2 414.3L556.1 90.9M585.2 414.3L570.5 87.7M585.2 414.3L585.2 85.7M570.5 412.3L480.7 364M570.5 412.3L454.7 328.2M570.5 412.3L436.5 272.1M570.5 412.3L436.5 227.9M570.5 412.3L448.3 185.2M570.5 412.3L503 116.5M570.5 412.3L542 95.5M570.5 412.3L570.5 87.7M570.5 412.3L585.2 85.7M556.1 409.1L471 352.9M556.1 409.1L448.3 314.8M556.1 409.1L435.2 257.4M556.1 409.1L439.1 213.3M556.1 409.1L454.7 171.8M556.1 409.1L515.4 108.4M556.1 409.1L556.1 90.9M556.1 409.1L585.2 85.7M542 404.5L462.3 340.9M542 404.5L443.1 301M542 404.5L435.2 242.6M542 404.5L443.1 199M542 404.5L462.3 159.1M542 404.5L528.4 101.3M542 404.5L570.5 87.7M528.4 398.7L454.7 328.2M528.4 398.7L439.1 286.7M528.4 398.7L436.5 227.9M528.4 398.7L448.3 185.2M528.4 398.7L471 147.1M528.4 398.7L542 95.5M528.4 398.7L585.2 85.7M515.4 391.6L448.3 314.8M515.4 391.6L436.5 272.1M515.4 391.6L439.1 213.3M515.4 391.6L454.7 171.8M515.4 391.6L480.7 136M515.4 391.6L556.1 90.9M503 383.5L443.1 301M503 383.5L435.2 257.4M503 383.5L443.1 199M503 383.5L462.3 159.1M503 383.5L491.4 125.7M503 383.5L570.5 87.7M491.4 374.3L439.1 286.7M491.4 374.3L435.2 242.6M491.4 374.3L448.3 185.2M491.4 374.3L471 147.1M491.4 374.3L503 116.5M491.4 374.3L585.2 85.7M480.7 364L436.5 272.1M480.7 364L436.5 227.9M480.7 364L454.7 171.8M480.7 364L480.7 136M480.7 364L515.4 108.4M471 352.9L435.2 257.4M471 352.9L439.1 213.3M471 352.9L462.3 159.1M471 352.9L491.4 125.7M471 352.9L528.4 101.3M462.3 340.9L435.2 242.6M462.3 340.9L443.1 199M462.3 340.9L471 147.1M462.3 340.9L503 116.5M462.3 340.9L542 95.5M454.7 328.2L436.5 227.9M454.7 328.2L448.3 185.2M454.7 328.2L480.7 136M454.7 328.2L515.4 108.4M454.7 328.2L556.1 90.9M448.3 314.8L439.1 213.3M448.3 314.8L454.7 171.8M448.3 314.8L491.4 125.7M448.3 314.8L528.4 101.3M448.3 314.8L570.5 87.7M443.1 301L443.1 199M443.1 301L462.3 159.1M443.1 301L503 116.5M443.1 301L542 95.5M443.1 301L585.2 85.7M439.1 286.7L448.3 185.2M439.1 286.7L471 147.1M439.1 286.7L515.4 108.4M439.1 286.7L556.1 90.9M436.5 272.1L454.7 171.8M436.5 272.1L480.7 136M436.5 272.1L528.4 101.3M436.5 272.1L570.5 87.7M435.2 257.4L462.3 159.1M435.2 257.4L491.4 125.7M435.2 257.4L542 95.5M435.2 257.4L585.2 85.7M435.2 242.6L471 147.1M435.2 242.6L503 116.5M435.2 242.6L556.1 90.9M436.5 227.9L480.7 136M436.5 227.9L515.4 108.4M436.5 227.9L570.5 87.7M439.1 213.3L491.4 125.7M439.1 213.3L528.4 101.3M439.1 213.3L585.2 85.7M443.1 199L503 116.5M443.1 199L542 95.5M448.3 185.2L515.4 108.4M448.3 185.2L556.1 90.9M454.7 171.8L528.4 101.3M454.7 171.8L570.5 87.7M462.3 159.1L542 95.5M462.3 159.1L585.2 85.7M471 147.1L556.1 90.9M480.7 136L570.5 87.7M491.4 125.7L585.2 85.7" fill="none" stroke="#1F4E9E" stroke-width="0.55" stroke-opacity="0.42"/>
+<g fill="#1B1F3B"><circle cx="600" cy="85" r="1.9"/><circle cx="614.8" cy="85.7" r="1.9"/><circle cx="629.5" cy="87.7" r="1.9"/><circle cx="643.9" cy="90.9" r="1.9"/><circle cx="658" cy="95.5" r="1.9"/><circle cx="671.6" cy="101.3" r="1.9"/><circle cx="684.6" cy="108.4" r="1.9"/><circle cx="697" cy="116.5" r="1.9"/><circle cx="708.6" cy="125.7" r="1.9"/><circle cx="719.3" cy="136" r="1.9"/><circle cx="729" cy="147.1" r="1.9"/><circle cx="737.7" cy="159.1" r="1.9"/><circle cx="745.3" cy="171.8" r="1.9"/><circle cx="751.7" cy="185.2" r="1.9"/><circle cx="756.9" cy="199" r="1.9"/><circle cx="760.9" cy="213.3" r="1.9"/><circle cx="763.5" cy="227.9" r="1.9"/><circle cx="764.8" cy="242.6" r="1.9"/><circle cx="764.8" cy="257.4" r="1.9"/><circle cx="763.5" cy="272.1" r="1.9"/><circle cx="760.9" cy="286.7" r="1.9"/><circle cx="756.9" cy="301" r="1.9"/><circle cx="751.7" cy="314.8" r="1.9"/><circle cx="745.3" cy="328.2" r="1.9"/><circle cx="737.7" cy="340.9" r="1.9"/><circle cx="729" cy="352.9" r="1.9"/><circle cx="719.3" cy="364" r="1.9"/><circle cx="708.6" cy="374.3" r="1.9"/><circle cx="697" cy="383.5" r="1.9"/><circle cx="684.6" cy="391.6" r="1.9"/><circle cx="671.6" cy="398.7" r="1.9"/><circle cx="658" cy="404.5" r="1.9"/><circle cx="643.9" cy="409.1" r="1.9"/><circle cx="629.5" cy="412.3" r="1.9"/><circle cx="614.8" cy="414.3" r="1.9"/><circle cx="600" cy="415" r="1.9"/><circle cx="585.2" cy="414.3" r="1.9"/><circle cx="570.5" cy="412.3" r="1.9"/><circle cx="556.1" cy="409.1" r="1.9"/><circle cx="542" cy="404.5" r="1.9"/><circle cx="528.4" cy="398.7" r="1.9"/><circle cx="515.4" cy="391.6" r="1.9"/><circle cx="503" cy="383.5" r="1.9"/><circle cx="491.4" cy="374.3" r="1.9"/><circle cx="480.7" cy="364" r="1.9"/><circle cx="471" cy="352.9" r="1.9"/><circle cx="462.3" cy="340.9" r="1.9"/><circle cx="454.7" cy="328.2" r="1.9"/><circle cx="448.3" cy="314.8" r="1.9"/><circle cx="443.1" cy="301" r="1.9"/><circle cx="439.1" cy="286.7" r="1.9"/><circle cx="436.5" cy="272.1" r="1.9"/><circle cx="435.2" cy="257.4" r="1.9"/><circle cx="435.2" cy="242.6" r="1.9"/><circle cx="436.5" cy="227.9" r="1.9"/><circle cx="439.1" cy="213.3" r="1.9"/><circle cx="443.1" cy="199" r="1.9"/><circle cx="448.3" cy="185.2" r="1.9"/><circle cx="454.7" cy="171.8" r="1.9"/><circle cx="462.3" cy="159.1" r="1.9"/><circle cx="471" cy="147.1" r="1.9"/><circle cx="480.7" cy="136" r="1.9"/><circle cx="491.4" cy="125.7" r="1.9"/><circle cx="503" cy="116.5" r="1.9"/><circle cx="515.4" cy="108.4" r="1.9"/><circle cx="528.4" cy="101.3" r="1.9"/><circle cx="542" cy="95.5" r="1.9"/><circle cx="556.1" cy="90.9" r="1.9"/><circle cx="570.5" cy="87.7" r="1.9"/><circle cx="585.2" cy="85.7" r="1.9"/></g>
+<text x="600" y="448" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">23 neighbors at each vertex</text>
+<path d="M985 85L1014.5 87.7M985 85L1056.6 101.3M985 85L1104.3 136M985 85L1130.3 171.8M985 85L1136.7 185.2M985 85L1148.5 227.9M985 85L1149.8 257.4M985 85L1148.5 272.1M985 85L1141.9 301M985 85L1122.7 340.9M985 85L1114 352.9M985 85L1082 383.5M985 85L888 383.5M985 85L856 352.9M985 85L847.3 340.9M985 85L828.1 301M985 85L821.5 272.1M985 85L820.2 257.4M985 85L821.5 227.9M985 85L833.3 185.2M985 85L839.7 171.8M985 85L865.7 136M985 85L913.4 101.3M985 85L955.5 87.7M999.8 85.7L1028.9 90.9M999.8 85.7L1069.6 108.4M999.8 85.7L1114 147.1M999.8 85.7L1136.7 185.2M999.8 85.7L1141.9 199M999.8 85.7L1149.8 242.6M999.8 85.7L1148.5 272.1M999.8 85.7L1145.9 286.7M999.8 85.7L1136.7 314.8M999.8 85.7L1114 352.9M999.8 85.7L1104.3 364M999.8 85.7L1069.6 391.6M999.8 85.7L876.4 374.3M999.8 85.7L847.3 340.9M999.8 85.7L839.7 328.2M999.8 85.7L824.1 286.7M999.8 85.7L820.2 257.4M999.8 85.7L820.2 242.6M999.8 85.7L824.1 213.3M999.8 85.7L839.7 171.8M999.8 85.7L847.3 159.1M999.8 85.7L876.4 125.7M999.8 85.7L927 95.5M999.8 85.7L970.2 85.7M1014.5 87.7L1043 95.5M1014.5 87.7L1082 116.5M1014.5 87.7L1122.7 159.1M1014.5 87.7L1141.9 199M1014.5 87.7L1145.9 213.3M1014.5 87.7L1149.8 257.4M1014.5 87.7L1145.9 286.7M1014.5 87.7L1141.9 301M1014.5 87.7L1130.3 328.2M1014.5 87.7L1104.3 364M1014.5 87.7L1093.6 374.3M1014.5 87.7L1056.6 398.7M1014.5 87.7L865.7 364M1014.5 87.7L839.7 328.2M1014.5 87.7L833.3 314.8M1014.5 87.7L821.5 272.1M1014.5 87.7L820.2 242.6M1014.5 87.7L821.5 227.9M1014.5 87.7L828.1 199M1014.5 87.7L847.3 159.1M1014.5 87.7L856 147.1M1014.5 87.7L888 116.5M1014.5 87.7L941.1 90.9M1028.9 90.9L1056.6 101.3M1028.9 90.9L1093.6 125.7M1028.9 90.9L1130.3 171.8M1028.9 90.9L1145.9 213.3M1028.9 90.9L1148.5 227.9M1028.9 90.9L1148.5 272.1M1028.9 90.9L1141.9 301M1028.9 90.9L1136.7 314.8M1028.9 90.9L1122.7 340.9M1028.9 90.9L1093.6 374.3M1028.9 90.9L1082 383.5M1028.9 90.9L1043 404.5M1028.9 90.9L856 352.9M1028.9 90.9L833.3 314.8M1028.9 90.9L828.1 301M1028.9 90.9L820.2 257.4M1028.9 90.9L821.5 227.9M1028.9 90.9L824.1 213.3M1028.9 90.9L833.3 185.2M1028.9 90.9L856 147.1M1028.9 90.9L865.7 136M1028.9 90.9L900.4 108.4M1028.9 90.9L955.5 87.7M1043 95.5L1069.6 108.4M1043 95.5L1104.3 136M1043 95.5L1136.7 185.2M1043 95.5L1148.5 227.9M1043 95.5L1149.8 242.6M1043 95.5L1145.9 286.7M1043 95.5L1136.7 314.8M1043 95.5L1130.3 328.2M1043 95.5L1114 352.9M1043 95.5L1082 383.5M1043 95.5L1069.6 391.6M1043 95.5L1028.9 409.1M1043 95.5L847.3 340.9M1043 95.5L828.1 301M1043 95.5L824.1 286.7M1043 95.5L820.2 242.6M1043 95.5L824.1 213.3M1043 95.5L828.1 199M1043 95.5L839.7 171.8M1043 95.5L865.7 136M1043 95.5L876.4 125.7M1043 95.5L913.4 101.3M1043 95.5L970.2 85.7M1056.6 101.3L1082 116.5M1056.6 101.3L1114 147.1M1056.6 101.3L1141.9 199M1056.6 101.3L1149.8 242.6M1056.6 101.3L1149.8 257.4M1056.6 101.3L1141.9 301M1056.6 101.3L1130.3 328.2M1056.6 101.3L1122.7 340.9M1056.6 101.3L1104.3 364M1056.6 101.3L1069.6 391.6M1056.6 101.3L1056.6 398.7M1056.6 101.3L1014.5 412.3M1056.6 101.3L839.7 328.2M1056.6 101.3L824.1 286.7M1056.6 101.3L821.5 272.1M1056.6 101.3L821.5 227.9M1056.6 101.3L828.1 199M1056.6 101.3L833.3 185.2M1056.6 101.3L847.3 159.1M1056.6 101.3L876.4 125.7M1056.6 101.3L888 116.5M1056.6 101.3L927 95.5M1069.6 108.4L1093.6 125.7M1069.6 108.4L1122.7 159.1M1069.6 108.4L1145.9 213.3M1069.6 108.4L1149.8 257.4M1069.6 108.4L1148.5 272.1M1069.6 108.4L1136.7 314.8M1069.6 108.4L1122.7 340.9M1069.6 108.4L1114 352.9M1069.6 108.4L1093.6 374.3M1069.6 108.4L1056.6 398.7M1069.6 108.4L1043 404.5M1069.6 108.4L999.8 414.3M1069.6 108.4L833.3 314.8M1069.6 108.4L821.5 272.1M1069.6 108.4L820.2 257.4M1069.6 108.4L824.1 213.3M1069.6 108.4L833.3 185.2M1069.6 108.4L839.7 171.8M1069.6 108.4L856 147.1M1069.6 108.4L888 116.5M1069.6 108.4L900.4 108.4M1069.6 108.4L941.1 90.9M1082 116.5L1104.3 136M1082 116.5L1130.3 171.8M1082 116.5L1148.5 227.9M1082 116.5L1148.5 272.1M1082 116.5L1145.9 286.7M1082 116.5L1130.3 328.2M1082 116.5L1114 352.9M1082 116.5L1104.3 364M1082 116.5L1082 383.5M1082 116.5L1043 404.5M1082 116.5L1028.9 409.1M1082 116.5L985 415M1082 116.5L828.1 301M1082 116.5L820.2 257.4M1082 116.5L820.2 242.6M1082 116.5L828.1 199M1082 116.5L839.7 171.8M1082 116.5L847.3 159.1M1082 116.5L865.7 136M1082 116.5L900.4 108.4M1082 116.5L913.4 101.3M1082 116.5L955.5 87.7M1093.6 125.7L1114 147.1M1093.6 125.7L1136.7 185.2M1093.6 125.7L1149.8 242.6M1093.6 125.7L1145.9 286.7M1093.6 125.7L1141.9 301M1093.6 125.7L1122.7 340.9M1093.6 125.7L1104.3 364M1093.6 125.7L1093.6 374.3M1093.6 125.7L1069.6 391.6M1093.6 125.7L1028.9 409.1M1093.6 125.7L1014.5 412.3M1093.6 125.7L970.2 414.3M1093.6 125.7L824.1 286.7M1093.6 125.7L820.2 242.6M1093.6 125.7L821.5 227.9M1093.6 125.7L833.3 185.2M1093.6 125.7L847.3 159.1M1093.6 125.7L856 147.1M1093.6 125.7L876.4 125.7M1093.6 125.7L913.4 101.3M1093.6 125.7L927 95.5M1093.6 125.7L970.2 85.7M1104.3 136L1122.7 159.1M1104.3 136L1141.9 199M1104.3 136L1149.8 257.4M1104.3 136L1141.9 301M1104.3 136L1136.7 314.8M1104.3 136L1114 352.9M1104.3 136L1093.6 374.3M1104.3 136L1082 383.5M1104.3 136L1056.6 398.7M1104.3 136L1014.5 412.3M1104.3 136L999.8 414.3M1104.3 136L955.5 412.3M1104.3 136L821.5 272.1M1104.3 136L821.5 227.9M1104.3 136L824.1 213.3M1104.3 136L839.7 171.8M1104.3 136L856 147.1M1104.3 136L865.7 136M1104.3 136L888 116.5M1104.3 136L927 95.5M1104.3 136L941.1 90.9M1114 147.1L1130.3 171.8M1114 147.1L1145.9 213.3M1114 147.1L1148.5 272.1M1114 147.1L1136.7 314.8M1114 147.1L1130.3 328.2M1114 147.1L1104.3 364M1114 147.1L1082 383.5M1114 147.1L1069.6 391.6M1114 147.1L1043 404.5M1114 147.1L999.8 414.3M1114 147.1L985 415M1114 147.1L941.1 409.1M1114 147.1L820.2 257.4M1114 147.1L824.1 213.3M1114 147.1L828.1 199M1114 147.1L847.3 159.1M1114 147.1L865.7 136M1114 147.1L876.4 125.7M1114 147.1L900.4 108.4M1114 147.1L941.1 90.9M1114 147.1L955.5 87.7M1122.7 159.1L1136.7 185.2M1122.7 159.1L1148.5 227.9M1122.7 159.1L1145.9 286.7M1122.7 159.1L1130.3 328.2M1122.7 159.1L1122.7 340.9M1122.7 159.1L1093.6 374.3M1122.7 159.1L1069.6 391.6M1122.7 159.1L1056.6 398.7M1122.7 159.1L1028.9 409.1M1122.7 159.1L985 415M1122.7 159.1L970.2 414.3M1122.7 159.1L927 404.5M1122.7 159.1L820.2 242.6M1122.7 159.1L828.1 199M1122.7 159.1L833.3 185.2M1122.7 159.1L856 147.1M1122.7 159.1L876.4 125.7M1122.7 159.1L888 116.5M1122.7 159.1L913.4 101.3M1122.7 159.1L955.5 87.7M1122.7 159.1L970.2 85.7M1130.3 171.8L1141.9 199M1130.3 171.8L1149.8 242.6M1130.3 171.8L1141.9 301M1130.3 171.8L1122.7 340.9M1130.3 171.8L1114 352.9M1130.3 171.8L1082 383.5M1130.3 171.8L1056.6 398.7M1130.3 171.8L1043 404.5M1130.3 171.8L1014.5 412.3M1130.3 171.8L970.2 414.3M1130.3 171.8L955.5 412.3M1130.3 171.8L913.4 398.7M1130.3 171.8L821.5 227.9M1130.3 171.8L833.3 185.2M1130.3 171.8L839.7 171.8M1130.3 171.8L865.7 136M1130.3 171.8L888 116.5M1130.3 171.8L900.4 108.4M1130.3 171.8L927 95.5M1130.3 171.8L970.2 85.7M1136.7 185.2L1145.9 213.3M1136.7 185.2L1149.8 257.4M1136.7 185.2L1136.7 314.8M1136.7 185.2L1114 352.9M1136.7 185.2L1104.3 364M1136.7 185.2L1069.6 391.6M1136.7 185.2L1043 404.5M1136.7 185.2L1028.9 409.1M1136.7 185.2L999.8 414.3M1136.7 185.2L955.5 412.3M1136.7 185.2L941.1 409.1M1136.7 185.2L900.4 391.6M1136.7 185.2L824.1 213.3M1136.7 185.2L839.7 171.8M1136.7 185.2L847.3 159.1M1136.7 185.2L876.4 125.7M1136.7 185.2L900.4 108.4M1136.7 185.2L913.4 101.3M1136.7 185.2L941.1 90.9M1141.9 199L1148.5 227.9M1141.9 199L1148.5 272.1M1141.9 199L1130.3 328.2M1141.9 199L1104.3 364M1141.9 199L1093.6 374.3M1141.9 199L1056.6 398.7M1141.9 199L1028.9 409.1M1141.9 199L1014.5 412.3M1141.9 199L985 415M1141.9 199L941.1 409.1M1141.9 199L927 404.5M1141.9 199L888 383.5M1141.9 199L828.1 199M1141.9 199L847.3 159.1M1141.9 199L856 147.1M1141.9 199L888 116.5M1141.9 199L913.4 101.3M1141.9 199L927 95.5M1141.9 199L955.5 87.7M1145.9 213.3L1149.8 242.6M1145.9 213.3L1145.9 286.7M1145.9 213.3L1122.7 340.9M1145.9 213.3L1093.6 374.3M1145.9 213.3L1082 383.5M1145.9 213.3L1043 404.5M1145.9 213.3L1014.5 412.3M1145.9 213.3L999.8 414.3M1145.9 213.3L970.2 414.3M1145.9 213.3L927 404.5M1145.9 213.3L913.4 398.7M1145.9 213.3L876.4 374.3M1145.9 213.3L833.3 185.2M1145.9 213.3L856 147.1M1145.9 213.3L865.7 136M1145.9 213.3L900.4 108.4M1145.9 213.3L927 95.5M1145.9 213.3L941.1 90.9M1145.9 213.3L970.2 85.7M1148.5 227.9L1149.8 257.4M1148.5 227.9L1141.9 301M1148.5 227.9L1114 352.9M1148.5 227.9L1082 383.5M1148.5 227.9L1069.6 391.6M1148.5 227.9L1028.9 409.1M1148.5 227.9L999.8 414.3M1148.5 227.9L985 415M1148.5 227.9L955.5 412.3M1148.5 227.9L913.4 398.7M1148.5 227.9L900.4 391.6M1148.5 227.9L865.7 364M1148.5 227.9L839.7 171.8M1148.5 227.9L865.7 136M1148.5 227.9L876.4 125.7M1148.5 227.9L913.4 101.3M1148.5 227.9L941.1 90.9M1148.5 227.9L955.5 87.7M1149.8 242.6L1148.5 272.1M1149.8 242.6L1136.7 314.8M1149.8 242.6L1104.3 364M1149.8 242.6L1069.6 391.6M1149.8 242.6L1056.6 398.7M1149.8 242.6L1014.5 412.3M1149.8 242.6L985 415M1149.8 242.6L970.2 414.3M1149.8 242.6L941.1 409.1M1149.8 242.6L900.4 391.6M1149.8 242.6L888 383.5M1149.8 242.6L856 352.9M1149.8 242.6L847.3 159.1M1149.8 242.6L876.4 125.7M1149.8 242.6L888 116.5M1149.8 242.6L927 95.5M1149.8 242.6L955.5 87.7M1149.8 242.6L970.2 85.7M1149.8 257.4L1145.9 286.7M1149.8 257.4L1130.3 328.2M1149.8 257.4L1093.6 374.3M1149.8 257.4L1056.6 398.7M1149.8 257.4L1043 404.5M1149.8 257.4L999.8 414.3M1149.8 257.4L970.2 414.3M1149.8 257.4L955.5 412.3M1149.8 257.4L927 404.5M1149.8 257.4L888 383.5M1149.8 257.4L876.4 374.3M1149.8 257.4L847.3 340.9M1149.8 257.4L856 147.1M1149.8 257.4L888 116.5M1149.8 257.4L900.4 108.4M1149.8 257.4L941.1 90.9M1149.8 257.4L970.2 85.7M1148.5 272.1L1141.9 301M1148.5 272.1L1122.7 340.9M1148.5 272.1L1082 383.5M1148.5 272.1L1043 404.5M1148.5 272.1L1028.9 409.1M1148.5 272.1L985 415M1148.5 272.1L955.5 412.3M1148.5 272.1L941.1 409.1M1148.5 272.1L913.4 398.7M1148.5 272.1L876.4 374.3M1148.5 272.1L865.7 364M1148.5 272.1L839.7 328.2M1148.5 272.1L865.7 136M1148.5 272.1L900.4 108.4M1148.5 272.1L913.4 101.3M1148.5 272.1L955.5 87.7M1145.9 286.7L1136.7 314.8M1145.9 286.7L1114 352.9M1145.9 286.7L1069.6 391.6M1145.9 286.7L1028.9 409.1M1145.9 286.7L1014.5 412.3M1145.9 286.7L970.2 414.3M1145.9 286.7L941.1 409.1M1145.9 286.7L927 404.5M1145.9 286.7L900.4 391.6M1145.9 286.7L865.7 364M1145.9 286.7L856 352.9M1145.9 286.7L833.3 314.8M1145.9 286.7L876.4 125.7M1145.9 286.7L913.4 101.3M1145.9 286.7L927 95.5M1145.9 286.7L970.2 85.7M1141.9 301L1130.3 328.2M1141.9 301L1104.3 364M1141.9 301L1056.6 398.7M1141.9 301L1014.5 412.3M1141.9 301L999.8 414.3M1141.9 301L955.5 412.3M1141.9 301L927 404.5M1141.9 301L913.4 398.7M1141.9 301L888 383.5M1141.9 301L856 352.9M1141.9 301L847.3 340.9M1141.9 301L828.1 301M1141.9 301L888 116.5M1141.9 301L927 95.5M1141.9 301L941.1 90.9M1136.7 314.8L1122.7 340.9M1136.7 314.8L1093.6 374.3M1136.7 314.8L1043 404.5M1136.7 314.8L999.8 414.3M1136.7 314.8L985 415M1136.7 314.8L941.1 409.1M1136.7 314.8L913.4 398.7M1136.7 314.8L900.4 391.6M1136.7 314.8L876.4 374.3M1136.7 314.8L847.3 340.9M1136.7 314.8L839.7 328.2M1136.7 314.8L824.1 286.7M1136.7 314.8L900.4 108.4M1136.7 314.8L941.1 90.9M1136.7 314.8L955.5 87.7M1130.3 328.2L1114 352.9M1130.3 328.2L1082 383.5M1130.3 328.2L1028.9 409.1M1130.3 328.2L985 415M1130.3 328.2L970.2 414.3M1130.3 328.2L927 404.5M1130.3 328.2L900.4 391.6M1130.3 328.2L888 383.5M1130.3 328.2L865.7 364M1130.3 328.2L839.7 328.2M1130.3 328.2L833.3 314.8M1130.3 328.2L821.5 272.1M1130.3 328.2L913.4 101.3M1130.3 328.2L955.5 87.7M1130.3 328.2L970.2 85.7M1122.7 340.9L1104.3 364M1122.7 340.9L1069.6 391.6M1122.7 340.9L1014.5 412.3M1122.7 340.9L970.2 414.3M1122.7 340.9L955.5 412.3M1122.7 340.9L913.4 398.7M1122.7 340.9L888 383.5M1122.7 340.9L876.4 374.3M1122.7 340.9L856 352.9M1122.7 340.9L833.3 314.8M1122.7 340.9L828.1 301M1122.7 340.9L820.2 257.4M1122.7 340.9L927 95.5M1122.7 340.9L970.2 85.7M1114 352.9L1093.6 374.3M1114 352.9L1056.6 398.7M1114 352.9L999.8 414.3M1114 352.9L955.5 412.3M1114 352.9L941.1 409.1M1114 352.9L900.4 391.6M1114 352.9L876.4 374.3M1114 352.9L865.7 364M1114 352.9L847.3 340.9M1114 352.9L828.1 301M1114 352.9L824.1 286.7M1114 352.9L820.2 242.6M1114 352.9L941.1 90.9M1104.3 364L1082 383.5M1104.3 364L1043 404.5M1104.3 364L985 415M1104.3 364L941.1 409.1M1104.3 364L927 404.5M1104.3 364L888 383.5M1104.3 364L865.7 364M1104.3 364L856 352.9M1104.3 364L839.7 328.2M1104.3 364L824.1 286.7M1104.3 364L821.5 272.1M1104.3 364L821.5 227.9M1104.3 364L955.5 87.7M1093.6 374.3L1069.6 391.6M1093.6 374.3L1028.9 409.1M1093.6 374.3L970.2 414.3M1093.6 374.3L927 404.5M1093.6 374.3L913.4 398.7M1093.6 374.3L876.4 374.3M1093.6 374.3L856 352.9M1093.6 374.3L847.3 340.9M1093.6 374.3L833.3 314.8M1093.6 374.3L821.5 272.1M1093.6 374.3L820.2 257.4M1093.6 374.3L824.1 213.3M1093.6 374.3L970.2 85.7M1082 383.5L1056.6 398.7M1082 383.5L1014.5 412.3M1082 383.5L955.5 412.3M1082 383.5L913.4 398.7M1082 383.5L900.4 391.6M1082 383.5L865.7 364M1082 383.5L847.3 340.9M1082 383.5L839.7 328.2M1082 383.5L828.1 301M1082 383.5L820.2 257.4M1082 383.5L820.2 242.6M1082 383.5L828.1 199M1069.6 391.6L1043 404.5M1069.6 391.6L999.8 414.3M1069.6 391.6L941.1 409.1M1069.6 391.6L900.4 391.6M1069.6 391.6L888 383.5M1069.6 391.6L856 352.9M1069.6 391.6L839.7 328.2M1069.6 391.6L833.3 314.8M1069.6 391.6L824.1 286.7M1069.6 391.6L820.2 242.6M1069.6 391.6L821.5 227.9M1069.6 391.6L833.3 185.2M1056.6 398.7L1028.9 409.1M1056.6 398.7L985 415M1056.6 398.7L927 404.5M1056.6 398.7L888 383.5M1056.6 398.7L876.4 374.3M1056.6 398.7L847.3 340.9M1056.6 398.7L833.3 314.8M1056.6 398.7L828.1 301M1056.6 398.7L821.5 272.1M1056.6 398.7L821.5 227.9M1056.6 398.7L824.1 213.3M1056.6 398.7L839.7 171.8M1043 404.5L1014.5 412.3M1043 404.5L970.2 414.3M1043 404.5L913.4 398.7M1043 404.5L876.4 374.3M1043 404.5L865.7 364M1043 404.5L839.7 328.2M1043 404.5L828.1 301M1043 404.5L824.1 286.7M1043 404.5L820.2 257.4M1043 404.5L824.1 213.3M1043 404.5L828.1 199M1043 404.5L847.3 159.1M1028.9 409.1L999.8 414.3M1028.9 409.1L955.5 412.3M1028.9 409.1L900.4 391.6M1028.9 409.1L865.7 364M1028.9 409.1L856 352.9M1028.9 409.1L833.3 314.8M1028.9 409.1L824.1 286.7M1028.9 409.1L821.5 272.1M1028.9 409.1L820.2 242.6M1028.9 409.1L828.1 199M1028.9 409.1L833.3 185.2M1028.9 409.1L856 147.1M1014.5 412.3L985 415M1014.5 412.3L941.1 409.1M1014.5 412.3L888 383.5M1014.5 412.3L856 352.9M1014.5 412.3L847.3 340.9M1014.5 412.3L828.1 301M1014.5 412.3L821.5 272.1M1014.5 412.3L820.2 257.4M1014.5 412.3L821.5 227.9M1014.5 412.3L833.3 185.2M1014.5 412.3L839.7 171.8M1014.5 412.3L865.7 136M999.8 414.3L970.2 414.3M999.8 414.3L927 404.5M999.8 414.3L876.4 374.3M999.8 414.3L847.3 340.9M999.8 414.3L839.7 328.2M999.8 414.3L824.1 286.7M999.8 414.3L820.2 257.4M999.8 414.3L820.2 242.6M999.8 414.3L824.1 213.3M999.8 414.3L839.7 171.8M999.8 414.3L847.3 159.1M999.8 414.3L876.4 125.7M985 415L955.5 412.3M985 415L913.4 398.7M985 415L865.7 364M985 415L839.7 328.2M985 415L833.3 314.8M985 415L821.5 272.1M985 415L820.2 242.6M985 415L821.5 227.9M985 415L828.1 199M985 415L847.3 159.1M985 415L856 147.1M985 415L888 116.5M970.2 414.3L941.1 409.1M970.2 414.3L900.4 391.6M970.2 414.3L856 352.9M970.2 414.3L833.3 314.8M970.2 414.3L828.1 301M970.2 414.3L820.2 257.4M970.2 414.3L821.5 227.9M970.2 414.3L824.1 213.3M970.2 414.3L833.3 185.2M970.2 414.3L856 147.1M970.2 414.3L865.7 136M970.2 414.3L900.4 108.4M955.5 412.3L927 404.5M955.5 412.3L888 383.5M955.5 412.3L847.3 340.9M955.5 412.3L828.1 301M955.5 412.3L824.1 286.7M955.5 412.3L820.2 242.6M955.5 412.3L824.1 213.3M955.5 412.3L828.1 199M955.5 412.3L839.7 171.8M955.5 412.3L865.7 136M955.5 412.3L876.4 125.7M955.5 412.3L913.4 101.3M941.1 409.1L913.4 398.7M941.1 409.1L876.4 374.3M941.1 409.1L839.7 328.2M941.1 409.1L824.1 286.7M941.1 409.1L821.5 272.1M941.1 409.1L821.5 227.9M941.1 409.1L828.1 199M941.1 409.1L833.3 185.2M941.1 409.1L847.3 159.1M941.1 409.1L876.4 125.7M941.1 409.1L888 116.5M941.1 409.1L927 95.5M927 404.5L900.4 391.6M927 404.5L865.7 364M927 404.5L833.3 314.8M927 404.5L821.5 272.1M927 404.5L820.2 257.4M927 404.5L824.1 213.3M927 404.5L833.3 185.2M927 404.5L839.7 171.8M927 404.5L856 147.1M927 404.5L888 116.5M927 404.5L900.4 108.4M927 404.5L941.1 90.9M913.4 398.7L888 383.5M913.4 398.7L856 352.9M913.4 398.7L828.1 301M913.4 398.7L820.2 257.4M913.4 398.7L820.2 242.6M913.4 398.7L828.1 199M913.4 398.7L839.7 171.8M913.4 398.7L847.3 159.1M913.4 398.7L865.7 136M913.4 398.7L900.4 108.4M913.4 398.7L913.4 101.3M913.4 398.7L955.5 87.7M900.4 391.6L876.4 374.3M900.4 391.6L847.3 340.9M900.4 391.6L824.1 286.7M900.4 391.6L820.2 242.6M900.4 391.6L821.5 227.9M900.4 391.6L833.3 185.2M900.4 391.6L847.3 159.1M900.4 391.6L856 147.1M900.4 391.6L876.4 125.7M900.4 391.6L913.4 101.3M900.4 391.6L927 95.5M900.4 391.6L970.2 85.7M888 383.5L865.7 364M888 383.5L839.7 328.2M888 383.5L821.5 272.1M888 383.5L821.5 227.9M888 383.5L824.1 213.3M888 383.5L839.7 171.8M888 383.5L856 147.1M888 383.5L865.7 136M888 383.5L888 116.5M888 383.5L927 95.5M888 383.5L941.1 90.9M876.4 374.3L856 352.9M876.4 374.3L833.3 314.8M876.4 374.3L820.2 257.4M876.4 374.3L824.1 213.3M876.4 374.3L828.1 199M876.4 374.3L847.3 159.1M876.4 374.3L865.7 136M876.4 374.3L876.4 125.7M876.4 374.3L900.4 108.4M876.4 374.3L941.1 90.9M876.4 374.3L955.5 87.7M865.7 364L847.3 340.9M865.7 364L828.1 301M865.7 364L820.2 242.6M865.7 364L828.1 199M865.7 364L833.3 185.2M865.7 364L856 147.1M865.7 364L876.4 125.7M865.7 364L888 116.5M865.7 364L913.4 101.3M865.7 364L955.5 87.7M865.7 364L970.2 85.7M856 352.9L839.7 328.2M856 352.9L824.1 286.7M856 352.9L821.5 227.9M856 352.9L833.3 185.2M856 352.9L839.7 171.8M856 352.9L865.7 136M856 352.9L888 116.5M856 352.9L900.4 108.4M856 352.9L927 95.5M856 352.9L970.2 85.7M847.3 340.9L833.3 314.8M847.3 340.9L821.5 272.1M847.3 340.9L824.1 213.3M847.3 340.9L839.7 171.8M847.3 340.9L847.3 159.1M847.3 340.9L876.4 125.7M847.3 340.9L900.4 108.4M847.3 340.9L913.4 101.3M847.3 340.9L941.1 90.9M839.7 328.2L828.1 301M839.7 328.2L820.2 257.4M839.7 328.2L828.1 199M839.7 328.2L847.3 159.1M839.7 328.2L856 147.1M839.7 328.2L888 116.5M839.7 328.2L913.4 101.3M839.7 328.2L927 95.5M839.7 328.2L955.5 87.7M833.3 314.8L824.1 286.7M833.3 314.8L820.2 242.6M833.3 314.8L833.3 185.2M833.3 314.8L856 147.1M833.3 314.8L865.7 136M833.3 314.8L900.4 108.4M833.3 314.8L927 95.5M833.3 314.8L941.1 90.9M833.3 314.8L970.2 85.7M828.1 301L821.5 272.1M828.1 301L821.5 227.9M828.1 301L839.7 171.8M828.1 301L865.7 136M828.1 301L876.4 125.7M828.1 301L913.4 101.3M828.1 301L941.1 90.9M828.1 301L955.5 87.7M824.1 286.7L820.2 257.4M824.1 286.7L824.1 213.3M824.1 286.7L847.3 159.1M824.1 286.7L876.4 125.7M824.1 286.7L888 116.5M824.1 286.7L927 95.5M824.1 286.7L955.5 87.7M824.1 286.7L970.2 85.7M821.5 272.1L820.2 242.6M821.5 272.1L828.1 199M821.5 272.1L856 147.1M821.5 272.1L888 116.5M821.5 272.1L900.4 108.4M821.5 272.1L941.1 90.9M821.5 272.1L970.2 85.7M820.2 257.4L821.5 227.9M820.2 257.4L833.3 185.2M820.2 257.4L865.7 136M820.2 257.4L900.4 108.4M820.2 257.4L913.4 101.3M820.2 257.4L955.5 87.7M820.2 242.6L824.1 213.3M820.2 242.6L839.7 171.8M820.2 242.6L876.4 125.7M820.2 242.6L913.4 101.3M820.2 242.6L927 95.5M820.2 242.6L970.2 85.7M821.5 227.9L828.1 199M821.5 227.9L847.3 159.1M821.5 227.9L888 116.5M821.5 227.9L927 95.5M821.5 227.9L941.1 90.9M824.1 213.3L833.3 185.2M824.1 213.3L856 147.1M824.1 213.3L900.4 108.4M824.1 213.3L941.1 90.9M824.1 213.3L955.5 87.7M828.1 199L839.7 171.8M828.1 199L865.7 136M828.1 199L913.4 101.3M828.1 199L955.5 87.7M828.1 199L970.2 85.7M833.3 185.2L847.3 159.1M833.3 185.2L876.4 125.7M833.3 185.2L927 95.5M833.3 185.2L970.2 85.7M839.7 171.8L856 147.1M839.7 171.8L888 116.5M839.7 171.8L941.1 90.9M847.3 159.1L865.7 136M847.3 159.1L900.4 108.4M847.3 159.1L955.5 87.7M856 147.1L876.4 125.7M856 147.1L913.4 101.3M856 147.1L970.2 85.7M865.7 136L888 116.5M865.7 136L927 95.5M876.4 125.7L900.4 108.4M876.4 125.7L941.1 90.9M888 116.5L913.4 101.3M888 116.5L955.5 87.7M900.4 108.4L927 95.5M900.4 108.4L970.2 85.7M913.4 101.3L941.1 90.9M927 95.5L955.5 87.7M941.1 90.9L970.2 85.7" fill="none" stroke="#13705A" stroke-width="0.55" stroke-opacity="0.42"/>
+<g fill="#1B1F3B"><circle cx="985" cy="85" r="1.9"/><circle cx="999.8" cy="85.7" r="1.9"/><circle cx="1014.5" cy="87.7" r="1.9"/><circle cx="1028.9" cy="90.9" r="1.9"/><circle cx="1043" cy="95.5" r="1.9"/><circle cx="1056.6" cy="101.3" r="1.9"/><circle cx="1069.6" cy="108.4" r="1.9"/><circle cx="1082" cy="116.5" r="1.9"/><circle cx="1093.6" cy="125.7" r="1.9"/><circle cx="1104.3" cy="136" r="1.9"/><circle cx="1114" cy="147.1" r="1.9"/><circle cx="1122.7" cy="159.1" r="1.9"/><circle cx="1130.3" cy="171.8" r="1.9"/><circle cx="1136.7" cy="185.2" r="1.9"/><circle cx="1141.9" cy="199" r="1.9"/><circle cx="1145.9" cy="213.3" r="1.9"/><circle cx="1148.5" cy="227.9" r="1.9"/><circle cx="1149.8" cy="242.6" r="1.9"/><circle cx="1149.8" cy="257.4" r="1.9"/><circle cx="1148.5" cy="272.1" r="1.9"/><circle cx="1145.9" cy="286.7" r="1.9"/><circle cx="1141.9" cy="301" r="1.9"/><circle cx="1136.7" cy="314.8" r="1.9"/><circle cx="1130.3" cy="328.2" r="1.9"/><circle cx="1122.7" cy="340.9" r="1.9"/><circle cx="1114" cy="352.9" r="1.9"/><circle cx="1104.3" cy="364" r="1.9"/><circle cx="1093.6" cy="374.3" r="1.9"/><circle cx="1082" cy="383.5" r="1.9"/><circle cx="1069.6" cy="391.6" r="1.9"/><circle cx="1056.6" cy="398.7" r="1.9"/><circle cx="1043" cy="404.5" r="1.9"/><circle cx="1028.9" cy="409.1" r="1.9"/><circle cx="1014.5" cy="412.3" r="1.9"/><circle cx="999.8" cy="414.3" r="1.9"/><circle cx="985" cy="415" r="1.9"/><circle cx="970.2" cy="414.3" r="1.9"/><circle cx="955.5" cy="412.3" r="1.9"/><circle cx="941.1" cy="409.1" r="1.9"/><circle cx="927" cy="404.5" r="1.9"/><circle cx="913.4" cy="398.7" r="1.9"/><circle cx="900.4" cy="391.6" r="1.9"/><circle cx="888" cy="383.5" r="1.9"/><circle cx="876.4" cy="374.3" r="1.9"/><circle cx="865.7" cy="364" r="1.9"/><circle cx="856" cy="352.9" r="1.9"/><circle cx="847.3" cy="340.9" r="1.9"/><circle cx="839.7" cy="328.2" r="1.9"/><circle cx="833.3" cy="314.8" r="1.9"/><circle cx="828.1" cy="301" r="1.9"/><circle cx="824.1" cy="286.7" r="1.9"/><circle cx="821.5" cy="272.1" r="1.9"/><circle cx="820.2" cy="257.4" r="1.9"/><circle cx="820.2" cy="242.6" r="1.9"/><circle cx="821.5" cy="227.9" r="1.9"/><circle cx="824.1" cy="213.3" r="1.9"/><circle cx="828.1" cy="199" r="1.9"/><circle cx="833.3" cy="185.2" r="1.9"/><circle cx="839.7" cy="171.8" r="1.9"/><circle cx="847.3" cy="159.1" r="1.9"/><circle cx="856" cy="147.1" r="1.9"/><circle cx="865.7" cy="136" r="1.9"/><circle cx="876.4" cy="125.7" r="1.9"/><circle cx="888" cy="116.5" r="1.9"/><circle cx="900.4" cy="108.4" r="1.9"/><circle cx="913.4" cy="101.3" r="1.9"/><circle cx="927" cy="95.5" r="1.9"/><circle cx="941.1" cy="90.9" r="1.9"/><circle cx="955.5" cy="87.7" r="1.9"/><circle cx="970.2" cy="85.7" r="1.9"/></g>
+<text x="985" y="448" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">24 neighbors at each vertex</text>
+<path d="M40 484H1160" stroke="#CFC4AE"/>
+<text x="40" y="526" font-family="Newsreader, Georgia, serif" font-size="19" fill="#1B1F3B" text-anchor="start" font-weight="600">Order 70: the neighborhood of a vertex is bipartite</text>
+<text x="640" y="526" font-family="Newsreader, Georgia, serif" font-size="19" fill="#1B1F3B" text-anchor="start" font-weight="600">Order 127: the neighborhood contains a 5-cycle</text>
+<path d="M110 560L450 560M110 560L479.1 636.5M110 560L484.2 713M110 560L461.1 789.5M98.9 585.5L450 560M98.9 585.5L461.1 585.5M98.9 585.5L471.2 611M98.9 585.5L484.2 662M98.9 585.5L486 687.5M98.9 585.5L471.2 764M98.9 585.5L461.1 789.5M98.9 585.5L450 815M450 560L88.8 611M450 560L80.9 636.5M450 560L74 687.5M450 560L80.9 738.5M450 560L88.8 764M450 560L110 815M88.8 611L471.2 611M88.8 611L479.1 636.5M88.8 611L484.2 662M88.8 611L484.2 713M88.8 611L479.1 738.5M88.8 611L461.1 789.5M471.2 611L80.9 636.5M471.2 611L75.8 662M471.2 611L88.8 764M471.2 611L110 815M80.9 636.5L479.1 636.5M80.9 636.5L484.2 662M80.9 636.5L479.1 738.5M80.9 636.5L471.2 764M75.8 662L479.1 636.5M75.8 662L484.2 662M75.8 662L471.2 764M75.8 662L450 815M479.1 636.5L74 687.5M479.1 636.5L110 815M74 687.5L484.2 662M74 687.5L461.1 789.5M75.8 713L486 687.5M75.8 713L484.2 713M75.8 713L479.1 738.5M75.8 713L471.2 764M75.8 713L461.1 789.5M486 687.5L80.9 738.5M486 687.5L110 815M80.9 738.5L484.2 713M80.9 738.5L479.1 738.5M80.9 738.5L471.2 764M80.9 738.5L450 815M484.2 713L88.8 764M479.1 738.5L88.8 764M479.1 738.5L110 815M88.8 764L471.2 764M88.8 764L461.1 789.5M471.2 764L110 815M98.9 789.5L461.1 789.5M110 815L461.1 789.5M110 815L450 815" stroke="#C4341C" stroke-width=".8" stroke-opacity=".6"/>
+<circle cx="110" cy="560" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="98.9" cy="585.5" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="88.8" cy="611" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="80.9" cy="636.5" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="75.8" cy="662" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="74" cy="687.5" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="75.8" cy="713" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="80.9" cy="738.5" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="88.8" cy="764" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="98.9" cy="789.5" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="110" cy="815" r="4.6" fill="#C4341C" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="450" cy="560" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="461.1" cy="585.5" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="471.2" cy="611" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="479.1" cy="636.5" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="484.2" cy="662" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="486" cy="687.5" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="484.2" cy="713" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="479.1" cy="738.5" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="471.2" cy="764" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="461.1" cy="789.5" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<circle cx="450" cy="815" r="4.6" fill="#FFFFFF" stroke="#C4341C" stroke-width="1.4"/>
+<path d="M860 562L879.1 563.4M860 562L915.5 574.7M860 562L979.2 643.2M860 562L984.8 718.5M860 562L932.1 795.8M860 562L860 818M860 562L787.9 795.8M860 562L735.2 718.5M860 562L740.8 643.2M860 562L804.5 574.7M860 562L840.9 563.4M879.1 563.4L897.7 567.7M879.1 563.4L947.1 596.2M879.1 563.4L987.6 680.4M879.1 563.4L970.9 754M879.1 563.4L879.1 816.6M879.1 563.4L840.9 816.6M879.1 563.4L749.1 754M879.1 563.4L732.4 680.4M879.1 563.4L772.9 596.2M879.1 563.4L822.3 567.7M897.7 567.7L915.5 574.7M897.7 567.7L932.1 584.2M897.7 567.7L979.2 643.2M897.7 567.7L932.1 795.8M897.7 567.7L915.5 805.3M897.7 567.7L787.9 795.8M897.7 567.7L772.9 783.8M897.7 567.7L749.1 626M897.7 567.7L804.5 574.7M897.7 567.7L840.9 563.4M915.5 574.7L947.1 596.2M915.5 574.7L984.8 661.5M915.5 574.7L987.6 699.6M915.5 574.7L979.2 736.8M915.5 574.7L840.9 816.6M915.5 574.7L740.8 736.8M915.5 574.7L732.4 699.6M915.5 574.7L735.2 661.5M915.5 574.7L787.9 584.2M932.1 584.2L947.1 596.2M932.1 584.2L960.1 610.2M932.1 584.2L987.6 680.4M932.1 584.2L984.8 718.5M932.1 584.2L970.9 754M932.1 584.2L735.2 718.5M932.1 584.2L732.4 680.4M932.1 584.2L740.8 643.2M932.1 584.2L772.9 596.2M932.1 584.2L822.3 567.7M947.1 596.2L979.2 643.2M947.1 596.2L947.1 783.8M947.1 596.2L897.7 812.3M947.1 596.2L860 818M947.1 596.2L822.3 812.3M947.1 596.2L804.5 805.3M947.1 596.2L759.9 769.8M947.1 596.2L759.9 610.2M960.1 610.2L979.2 643.2M960.1 610.2L987.6 699.6M960.1 610.2L915.5 805.3M960.1 610.2L879.1 816.6M960.1 610.2L840.9 816.6M960.1 610.2L787.9 795.8M960.1 610.2L772.9 783.8M960.1 610.2L749.1 754M960.1 610.2L749.1 626M960.1 610.2L804.5 574.7M970.9 626L979.2 643.2M970.9 626L987.6 680.4M970.9 626L979.2 736.8M970.9 626L932.1 795.8M970.9 626L840.9 816.6M970.9 626L822.3 812.3M970.9 626L772.9 783.8M970.9 626L735.2 718.5M970.9 626L740.8 643.2M970.9 626L772.9 596.2M970.9 626L840.9 563.4M979.2 643.2L984.8 661.5M979.2 643.2L970.9 754M979.2 643.2L960.1 769.8M979.2 643.2L732.4 699.6M979.2 643.2L735.2 661.5M979.2 643.2L787.9 584.2M984.8 661.5L987.6 680.4M984.8 661.5L984.8 718.5M984.8 661.5L947.1 783.8M984.8 661.5L879.1 816.6M984.8 661.5L804.5 805.3M984.8 661.5L749.1 754M984.8 661.5L732.4 680.4M984.8 661.5L772.9 596.2M984.8 661.5L822.3 567.7M987.6 680.4L987.6 699.6M987.6 680.4L960.1 769.8M987.6 680.4L915.5 805.3M987.6 680.4L787.9 795.8M987.6 680.4L732.4 699.6M987.6 680.4L735.2 661.5M987.6 680.4L787.9 584.2M987.6 699.6L984.8 718.5M987.6 699.6L970.9 754M987.6 699.6L932.1 795.8M987.6 699.6L860 818M987.6 699.6L735.2 718.5M987.6 699.6L740.8 643.2M987.6 699.6L772.9 596.2M987.6 699.6L840.9 563.4M984.8 718.5L979.2 736.8M984.8 718.5L840.9 816.6M984.8 718.5L822.3 812.3M984.8 718.5L772.9 783.8M984.8 718.5L759.9 769.8M984.8 718.5L740.8 736.8M984.8 718.5L787.9 584.2M979.2 736.8L970.9 754M979.2 736.8L915.5 805.3M979.2 736.8L879.1 816.6M979.2 736.8L804.5 805.3M979.2 736.8L749.1 754M979.2 736.8L732.4 680.4M979.2 736.8L749.1 626M979.2 736.8L822.3 567.7M970.9 754L947.1 783.8M970.9 754L822.3 812.3M970.9 754L772.9 783.8M970.9 754L759.9 769.8M970.9 754L740.8 736.8M970.9 754L759.9 610.2M960.1 769.8L932.1 795.8M960.1 769.8L879.1 816.6M960.1 769.8L840.9 816.6M960.1 769.8L772.9 783.8M960.1 769.8L759.9 769.8M960.1 769.8L740.8 736.8M960.1 769.8L740.8 643.2M960.1 769.8L749.1 626M960.1 769.8L804.5 574.7M947.1 783.8L932.1 795.8M947.1 783.8L915.5 805.3M947.1 783.8L840.9 816.6M947.1 783.8L787.9 795.8M947.1 783.8L732.4 699.6M947.1 783.8L749.1 626M947.1 783.8L804.5 574.7M947.1 783.8L840.9 563.4M932.1 795.8L897.7 812.3M932.1 795.8L804.5 805.3M932.1 795.8L749.1 754M932.1 795.8L732.4 680.4M932.1 795.8L759.9 610.2M915.5 805.3L860 818M915.5 805.3L822.3 812.3M915.5 805.3L759.9 769.8M915.5 805.3L740.8 736.8M915.5 805.3L740.8 643.2M915.5 805.3L759.9 610.2M897.7 812.3L879.1 816.6M897.7 812.3L840.9 816.6M897.7 812.3L787.9 795.8M897.7 812.3L772.9 783.8M897.7 812.3L740.8 736.8M897.7 812.3L740.8 643.2M897.7 812.3L749.1 626M897.7 812.3L787.9 584.2M897.7 812.3L822.3 567.7M879.1 816.6L860 818M879.1 816.6L822.3 812.3M879.1 816.6L735.2 718.5M879.1 816.6L759.9 610.2M879.1 816.6L840.9 563.4M860 818L840.9 816.6M860 818L772.9 783.8M860 818L749.1 754M860 818L732.4 680.4M860 818L749.1 626M860 818L822.3 567.7M840.9 816.6L804.5 805.3M840.9 816.6L759.9 610.2M822.3 812.3L787.9 795.8M822.3 812.3L749.1 754M822.3 812.3L732.4 699.6M822.3 812.3L749.1 626M822.3 812.3L804.5 574.7M804.5 805.3L787.9 795.8M804.5 805.3L772.9 783.8M804.5 805.3L735.2 718.5M804.5 805.3L740.8 643.2M804.5 805.3L804.5 574.7M804.5 805.3L840.9 563.4M787.9 795.8L759.9 769.8M787.9 795.8L732.4 680.4M787.9 795.8L759.9 610.2M772.9 783.8L732.4 699.6M772.9 783.8L735.2 661.5M759.9 769.8L749.1 754M759.9 769.8L735.2 718.5M759.9 769.8L735.2 661.5M759.9 769.8L772.9 596.2M759.9 769.8L822.3 567.7M749.1 754L740.8 736.8M749.1 754L740.8 643.2M749.1 754L787.9 584.2M740.8 736.8L735.2 718.5M740.8 736.8L732.4 680.4M740.8 736.8L772.9 596.2M740.8 736.8L840.9 563.4M735.2 718.5L732.4 699.6M735.2 718.5L749.1 626M735.2 718.5L787.9 584.2M732.4 699.6L732.4 680.4M732.4 699.6L740.8 643.2M732.4 699.6L772.9 596.2M732.4 699.6L822.3 567.7M732.4 680.4L735.2 661.5M732.4 680.4L787.9 584.2M735.2 661.5L740.8 643.2M735.2 661.5L749.1 626M735.2 661.5L759.9 610.2M735.2 661.5L804.5 574.7M735.2 661.5L840.9 563.4M749.1 626L772.9 596.2M759.9 610.2L772.9 596.2M759.9 610.2L787.9 584.2M759.9 610.2L822.3 567.7M772.9 596.2L804.5 574.7M787.9 584.2L804.5 574.7M787.9 584.2L840.9 563.4M804.5 574.7L822.3 567.7M822.3 567.7L840.9 563.4" stroke="#C4341C" stroke-width=".7" stroke-opacity=".35"/>
+<path d="M860 562L879.1 563.4L897.7 567.7L932.1 584.2L984.8 718.5Z" fill="none" stroke="#1B1F3B" stroke-width="2.8"/>
+<circle cx="860" cy="562" r="5.5" fill="#1B1F3B"/>
+<circle cx="879.1" cy="563.4" r="5.5" fill="#1B1F3B"/>
+<circle cx="897.7" cy="567.7" r="5.5" fill="#1B1F3B"/>
+<circle cx="915.5" cy="574.7" r="3.6" fill="#C4341C"/>
+<circle cx="932.1" cy="584.2" r="5.5" fill="#1B1F3B"/>
+<circle cx="947.1" cy="596.2" r="3.6" fill="#C4341C"/>
+<circle cx="960.1" cy="610.2" r="3.6" fill="#C4341C"/>
+<circle cx="970.9" cy="626" r="3.6" fill="#C4341C"/>
+<circle cx="979.2" cy="643.2" r="3.6" fill="#C4341C"/>
+<circle cx="984.8" cy="661.5" r="3.6" fill="#C4341C"/>
+<circle cx="987.6" cy="680.4" r="3.6" fill="#C4341C"/>
+<circle cx="987.6" cy="699.6" r="3.6" fill="#C4341C"/>
+<circle cx="984.8" cy="718.5" r="5.5" fill="#1B1F3B"/>
+<circle cx="979.2" cy="736.8" r="3.6" fill="#C4341C"/>
+<circle cx="970.9" cy="754" r="3.6" fill="#C4341C"/>
+<circle cx="960.1" cy="769.8" r="3.6" fill="#C4341C"/>
+<circle cx="947.1" cy="783.8" r="3.6" fill="#C4341C"/>
+<circle cx="932.1" cy="795.8" r="3.6" fill="#C4341C"/>
+<circle cx="915.5" cy="805.3" r="3.6" fill="#C4341C"/>
+<circle cx="897.7" cy="812.3" r="3.6" fill="#C4341C"/>
+<circle cx="879.1" cy="816.6" r="3.6" fill="#C4341C"/>
+<circle cx="860" cy="818" r="3.6" fill="#C4341C"/>
+<circle cx="840.9" cy="816.6" r="3.6" fill="#C4341C"/>
+<circle cx="822.3" cy="812.3" r="3.6" fill="#C4341C"/>
+<circle cx="804.5" cy="805.3" r="3.6" fill="#C4341C"/>
+<circle cx="787.9" cy="795.8" r="3.6" fill="#C4341C"/>
+<circle cx="772.9" cy="783.8" r="3.6" fill="#C4341C"/>
+<circle cx="759.9" cy="769.8" r="3.6" fill="#C4341C"/>
+<circle cx="749.1" cy="754" r="3.6" fill="#C4341C"/>
+<circle cx="740.8" cy="736.8" r="3.6" fill="#C4341C"/>
+<circle cx="735.2" cy="718.5" r="3.6" fill="#C4341C"/>
+<circle cx="732.4" cy="699.6" r="3.6" fill="#C4341C"/>
+<circle cx="732.4" cy="680.4" r="3.6" fill="#C4341C"/>
+<circle cx="735.2" cy="661.5" r="3.6" fill="#C4341C"/>
+<circle cx="740.8" cy="643.2" r="3.6" fill="#C4341C"/>
+<circle cx="749.1" cy="626" r="3.6" fill="#C4341C"/>
+<circle cx="759.9" cy="610.2" r="3.6" fill="#C4341C"/>
+<circle cx="772.9" cy="596.2" r="3.6" fill="#C4341C"/>
+<circle cx="787.9" cy="584.2" r="3.6" fill="#C4341C"/>
+<circle cx="804.5" cy="574.7" r="3.6" fill="#C4341C"/>
+<circle cx="822.3" cy="567.7" r="3.6" fill="#C4341C"/>
+<circle cx="840.9" cy="563.4" r="3.6" fill="#C4341C"/>
+<text x="512" y="700" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">22 vertices, 60 edges.</text>
+<text x="512" y="722" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">No edge joins two</text>
+<text x="512" y="744" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">dots of one kind.</text>
+<text x="1015" y="690" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">42 vertices, 231 edges.</text>
+<text x="1015" y="712" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">The marked cycle and</text>
+<text x="1015" y="734" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">the hub form a wheel</text>
+<text x="1015" y="756" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">on six vertices.</text>
+</svg><figcaption>Figure 2. The coloring of order 70, and two neighborhoods. The coloring of Hill and Irving has no one-color \(K_4\), but it contains a one-color \(W_6\) and cannot serve in Theorem 3.1.</figcaption></figure>
+
+<h2>5. The step from \(M\) to \(5M\) for \(K_4\)</h2>
+<div class="thm"><p><b>Theorem 5.1</b> (<code>k4_chung_5M_step</code>)<b>.</b> Let \(K\ge2\). If \(K_M\) has a \(K\)-coloring without a one-color \(K_4\), then \(K_{5M}\) has a \((K+1)\)-coloring without a one-color \(K_4\). Hence \(R_{k+1}(4)-1\ge5\,(R_k(4)-1)\) for \(k\ge2\).</p></div>
+<p>The vertices are pairs \((g,i)\) with \(1\le g\le5\) and \(i\in[M]\). A pair \((g,i),(h,i)\) gets the color \(D(g,h)\). A pair \((g,i),(h,j)\) with \(i\ne j\) and \(\chi(i,j)=r\) gets \(T_r(g,h)\) if \(r\in\{1,2\}\), and \(r+1\) if \(r\ge3\). The tables are in Figure 1. The table \(T_1\) is constant except for the pair of copies 1 and 4.</p>
+<p><i>Proof.</i> Suppose four vertices span a \(K_4\) in color \(c\). If \(c\ge4\), their second coordinates are distinct and span a \(K_4\) of color \(c-1\) in \(\chi\). Let \(c\le3\), and group the four vertices by second coordinate. Pairs of vertices from two given groups all come from one color \(r\) of \(\chi\). There are five cases.</p>
+<ul>
+<li>One group of four: \(D\) has no four copies spanning one color.</li>
+<li>Groups of sizes 3 and 1: no triangle of \(D\) in color \(c\) extends to a fourth copy through one table \(T_r\).</li>
+<li>Groups of sizes 2 and 2: no two edges of \(D\) in color \(c\) are completely joined in color \(c\) by one table \(T_r\).</li>
+<li>Groups of sizes 2, 1 and 1: no edge of \(D\) in color \(c\) is joined in color \(c\) to two further copies, through tables \(T_{r_1}\) and \(T_{r_2}\), that are themselves joined in color \(c\) by a table \(T_{r_3}\).</li>
+<li>Four groups: whenever four copies, not necessarily distinct, are joined in color \(c\) through six tables, all six tables are equal. So the four second coordinates span a \(K_4\) in \(\chi\), a contradiction.</li>
+</ul>
+<p>Each case is a finite statement about the three tables. The Lean proof decides them in the kernel. ∎</p>
+<p>The cyclic lift of Section 4 applies to \(K_4\)-free cyclic colorings and loses two vertices. Theorem 5.1 needs no symmetry and loses none. Applied to the cubic-residue coloring of order 127 it gives order 635.</p>
+
+<h2>6. Residue colorings and the towers for \(K_4\), \(K_5\), \(K_6\)</h2>
+<p>Let \(p\) be a prime with \(p\equiv1\pmod{2k}\). Coloring \(\{u,v\}\) by the class of \(u-v\) modulo \(k\)-th powers gives a cyclic \(k\)-coloring in which all color classes are isomorphic. Translations and multiplications by \(k\)-th powers act on each class, so a clique in the first class can be moved to contain 0 and 1. The formal proofs use this reduction. For \(p=127\) and \(k=3\) the common neighborhood of 0 and 1 in the first color has 11 elements, and \(K_4\)-freeness means that no two of them are joined in that color. For \(p=241\), \(k=3\) and for \(p=101\), \(k=2\) the common neighborhood has 24 elements, and it must contain no triangle and no \(K_4\), respectively.</p>
+<p>The coloring of order 127 is due to Hill and Irving [HI], and the order 101 for \(R(6,6)\) to Kalbfleisch [Kal]. Products and Theorem 5.1 give, for the ranges stated in the appendix,
+\[R_k(4)\ge5^{k\bmod3}\,127^{\lfloor k/3\rfloor}+1,\qquad R_k(5)\ge241^{\lfloor k/3\rfloor}\,\varepsilon_k+1,\qquad R_k(6)\ge101^{\lfloor k/2\rfloor}\,5^{k\bmod2}+1,\]
+with \(\varepsilon_k=1,4,37\) for \(k\equiv0,1,2\pmod3\). Table 2 compares them with the survey.</p>
+<table>
+<caption>Table 2. Lower bounds from the towers, and the values in Tables Ia and XIa and §6.1.1 of the survey.</caption>
+<thead><tr><th class="r">Colors</th><th class="r">\(K_4\), here</th><th class="r">survey</th><th class="r">\(K_5\), here</th><th class="r">survey</th><th class="r">\(K_6\), here</th><th class="r">survey</th></tr></thead>
+<tbody>
+<tr><td class="r">2</td><td class="r"></td><td class="r">18</td><td class="r">38</td><td class="r">43</td><td class="r">102</td><td class="r">102</td></tr>
+<tr><td class="r">3</td><td class="r">128</td><td class="r">128</td><td class="r">242</td><td class="r">454</td><td class="r">506</td><td class="r">1,106</td></tr>
+<tr><td class="r">4</td><td class="r">636</td><td class="r">634; 636 in [Bei]</td><td class="r">965</td><td class="r">4,073</td><td class="r">10,202</td><td class="r">23,502</td></tr>
+<tr><td class="r">5</td><td class="r">3,176</td><td class="r">4,176</td><td class="r">8,918</td><td class="r">41,626</td><td class="r">51,006</td><td class="r">258,506</td></tr>
+<tr><td class="r">6</td><td class="r">16,130</td><td class="r">32,006</td><td class="r">58,082</td><td class="r">441,606</td><td class="r">1,030,302</td><td class="r">4,515,702</td></tr>
+</tbody></table>
+<p>Rowley’s product [Row] multiplies the numbers \(2L-1\), where \(L\) is the order of a cyclic coloring. For \(K_4\) this gives the rate \(253^{1/3}\approx6.325\), against \(127^{1/3}\approx5.0265\) here. The towers in this section are formal, explicit statements for all \(k\) and are not records. The same applies to their consequences for \(B_n^{(p)}\) with \(p\ge3\) and for windmills with \(d\ge4\).</p>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t02 d02"><title id="t02">Orders of colorings for two to twelve colors</title><desc id="d02">Logarithmic chart. Solid lines are formalized here and dashed lines are from the literature.</desc>
+<text x="40" y="46" font-family="Newsreader, Georgia, serif" font-size="21" fill="#1B1F3B" text-anchor="start" font-weight="600">Number of vertices of an explicit coloring with k colors</text>
+<path d="M95 690H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="695" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="end">1</text>
+<path d="M95 630H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 570H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 510H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="515" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="end">10<tspan dy="-6" font-size="11">3</tspan></text>
+<path d="M95 450H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 390H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 330H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="335" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="end">10<tspan dy="-6" font-size="11">6</tspan></text>
+<path d="M95 270H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 210H795" stroke="#CFC4AE" stroke-width="1"/>
+<path d="M95 150H795" stroke="#CFC4AE" stroke-width="1.4"/>
+<text x="84" y="155" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="end">10<tspan dy="-6" font-size="11">9</tspan></text>
+<path d="M95 90H795" stroke="#CFC4AE" stroke-width="1"/>
+<text x="95" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">2</text>
+<text x="165" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">3</text>
+<text x="235" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">4</text>
+<text x="305" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">5</text>
+<text x="375" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">6</text>
+<text x="445" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">7</text>
+<text x="515" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">8</text>
+<text x="585" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">9</text>
+<text x="655" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">10</text>
+<text x="725" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">11</text>
+<text x="795" y="716" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle">12</text>
+<text x="445" y="744" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="middle" font-style="italic">colors</text>
+<path d="M95 623.2L165 579.3L235 537.5L305 495.6L375 453.7L445 411.7L515 369.8L585 327.9L655 285.9L725 244L795 202" fill="none" stroke="#C4341C" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M95 632.7L165 604.1L235 575.5L305 546.9L375 518.2L445 489.6L515 461L585 432.4L655 403.7L725 375.1L795 346.5" fill="none" stroke="#C4341C" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M165 563.8L235 521.8L305 479.9L375 437.5L445 395.6L515 353.7L585 311.3L655 269.4L725 227.4L795 185.1" fill="none" stroke="#C98A12" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M95 616.2L165 563.8L235 521.8L305 472.8L375 419.7L445 377.7L515 328.6L585 275.5L655 233.6L725 184.4L795 131.3" fill="none" stroke="#C98A12" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M95 648.1L165 617.8L235 588.1L305 558.6L375 529.1L445 499.6L515 470L585 440.5L655 411L725 381.5L795 352" fill="none" stroke="#13705A" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M95 648.1L165 617.8L235 588.1L305 557.6L375 526.2L445 496.2L515 466.6L585 435" fill="none" stroke="#13705A" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="835" y="120" font-family="Newsreader, Georgia, serif" font-size="17" fill="#1B1F3B" text-anchor="start" font-weight="600">Locally bipartite</text>
+<path d="M835 147h46" stroke="#C4341C" stroke-width="3.2"/>
+<text x="895" y="152" font-family="Newsreader, Georgia, serif" font-size="16" fill="#1B1F3B" text-anchor="start">Lift 5M − 2</text>
+<text x="895" y="172" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="start">43,438 at seven colors</text>
+<path d="M835 199h46" stroke="#C4341C" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="895" y="204" font-family="Newsreader, Georgia, serif" font-size="16" fill="#1B1F3B" text-anchor="start">3 to the power k</text>
+<text x="895" y="224" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="start">2,187 at seven colors</text>
+<text x="835" y="282" font-family="Newsreader, Georgia, serif" font-size="17" fill="#1B1F3B" text-anchor="start" font-weight="600">No one-color K<tspan dy="4" font-size="12">4</tspan></text>
+<path d="M835 309h46" stroke="#C98A12" stroke-width="3.2"/>
+<text x="895" y="314" font-family="Newsreader, Georgia, serif" font-size="16" fill="#1B1F3B" text-anchor="start">Powers of 127 and the step 5M</text>
+<text x="895" y="334" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="start">80,645 at seven colors</text>
+<path d="M835 361h46" stroke="#C98A12" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="895" y="366" font-family="Newsreader, Georgia, serif" font-size="16" fill="#1B1F3B" text-anchor="start">Best known, Rowley 2017</text>
+<text x="895" y="386" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="start">160,023 at seven colors</text>
+<text x="835" y="444" font-family="Newsreader, Georgia, serif" font-size="17" fill="#1B1F3B" text-anchor="start" font-weight="600">No one-color triangle</text>
+<path d="M835 471h46" stroke="#13705A" stroke-width="3.2"/>
+<text x="895" y="476" font-family="Newsreader, Georgia, serif" font-size="16" fill="#1B1F3B" text-anchor="start">Chung’s recursion, 1973</text>
+<text x="895" y="496" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="start">1,493 at seven colors</text>
+<path d="M835 523h46" stroke="#13705A" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="895" y="528" font-family="Newsreader, Georgia, serif" font-size="16" fill="#1B1F3B" text-anchor="start">Best known, to nine colors</text>
+<text x="895" y="548" font-family="Newsreader, Georgia, serif" font-size="14" fill="#4A4C66" text-anchor="start">1,697 at seven colors</text>
+<text x="835" y="602" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">Solid lines are formalized here.</text>
+<text x="835" y="624" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">Dashed lines come from the literature.</text>
+<text x="835" y="646" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">The number for K<tspan dy="4" font-size="11">3</tspan><tspan dy="-4"> is now known to grow</tspan></text>
+<text x="835" y="668" font-family="Newsreader, Georgia, serif" font-size="15" fill="#4A4C66" text-anchor="start">faster than any exponential.</text>
+</svg><figcaption>Figure 3. Orders of colorings for two to twelve colors.</figcaption></figure>
+
+<h2>7. Fans and odd-order wheels</h2>
+<p>A color class contains \(F_n\) if and only if some \(G_c[N_c(h)]\) has a matching of size \(n\). To exclude it, it is enough that \(|N_c(h)|&lt;2n\), or that \(G_c[N_c(h)]\) has a vertex cover with fewer than \(n\) vertices. Since \(W_{2n+1}\) contains \(F_n\), every bound for \(F_n\) holds for \(W_{2n+1}\).</p>
+
+<h3>7.1 Circular arcs</h3>
+<p>For integers \(S,T\ge1\) and \(0\le D\le ST\) define a bipartite graph between \(\{0,\dots,S-1\}\) and \(\{0,\dots,T-1\}\) by
+\[u\sim v\iff\bigl(vS+(S-1-u)T\bigr)\bmod ST&lt;D.\]
+For fixed \(u\), dividing the left side by \(S\) and rounding down gives distinct values as \(v\) varies, and dividing by \(T\) does the same for fixed \(v\). So every \(u\) has between \(\lfloor D/S\rfloor\) and \(\lceil D/S\rceil\) neighbors, and every \(v\) between \(\lfloor D/T\rfloor\) and \(\lceil D/T\rceil\). One line thus gives degrees that are as equal as possible for all \(S,T,D\).</p>
+
+<h3>7.2 Two colors</h3>
+<p>Take disjoint sets \(S_0,S_1\) of size \(S\) and \(T_0,T_1\) of size \(T\). Red are all pairs inside \(S_0\), inside \(S_1\), and inside \(T_0\cup T_1\), and the circular-arc pairs between \(S_i\) and \(T_i\). All other pairs are blue.</p>
+<div class="thm"><p><b>Theorem 7.1</b> (<code>fan_ramsey_circulant_master</code>)<b>.</b> Suppose \(S\le2n\), \(T\le n\), \(T&lt;m\), \(D\le S(2n-S)\), \(D\le T(2n-2T)\), \(S(2T+1-m)\le D\) and \(T(S+1-m)\le D\). Then this coloring of \(K_{2S+2T}\) has no red \(F_n\) and no blue \(F_m\).</p></div>
+<p><i>Proof.</i> A vertex of \(S_i\) has at most \(S-1+\lceil D/S\rceil\le2n-1\) red neighbors, and a vertex of \(T_i\) at most \(2T-1+\lceil D/T\rceil\le2n-1\). For blue, let \(u\in S_0\). Its blue neighbors are \(S_1\), \(T_1\) and the vertices of \(T_0\) that are not adjacent to it. Blue edges among them all meet \(T_1\) or the last set, which have together at most \(2T-\lfloor D/S\rfloor\le m-1\) vertices. Let \(v\in T_0\). Its blue neighbors are \(S_1\) and the vertices of \(S_0\) not adjacent to it, and the latter form a cover of size at most \(S-\lfloor D/T\rfloor\le m-1\). The other cases are symmetric. ∎</p>
+<p>Choosing \(S\), \(T\) and \(D\) well gives \(R(F_m,F_n)\ge3n+\lfloor\sqrt{n^2+2m^2}\rfloor-3\) for \(4\le m\le n\) and \(R(F_n,F_n)\ge3n+\lfloor\sqrt{3n^2}\rfloor-2\) for \(n\ge5\). DeBiasio and Wimbish [DW] proved \(R(F_n,F_n)>(3+\sqrt3)n-8\), and Mi and Wang [MW] proved the upper bound \(\lceil(3+\sqrt3)n\rceil\) for large \(n\). For \(7\le n\le16\) a different coloring is better. It gives \(R(F_n,F_n)\ge4n+\lfloor4n/7\rfloor+1\), which holds for all \(n\ge7\) and exceeds the bound \(\lceil9n/2\rceil\) of Zhang and Chen [ZC]. For odd-order wheels in two colors, [ZC] has the stronger bound \((5n-6\pm1)/2\) for \(W_n\).</p>
+
+<h3>7.3 Three colors</h3>
+<div class="thm"><p><b>Theorem 7.2</b> (<code>fan_ramsey_3color_15n_odd</code>)<b>.</b> \(R_3(F_n)\ge15n+1\) for every odd \(n\).</p></div>
+<p><i>Proof.</i> Let \(\gamma\) be the class of a nonzero element of \(\mathbb F_{16}\) modulo cubes. By Greenwood and Gleason [GG], coloring \(\{x,y\}\) by \(\gamma(x+y)\) has no one-color triangle. Each color class is strongly regular with parameters \((16,5,0,2)\). Replace each of the 15 nonzero elements \(x\) by a set \(V_x\) of \(n\) vertices, with color \(\gamma(x)\) inside \(V_x\) and \(\gamma(x+y)\) between \(V_x\) and \(V_y\). Let \(h\in V_x\) and let \(c\) be a color. Suppose \(\gamma(x)=c\). Since \(0,x,y\) is not a one-color triangle, no set \(V_y\) joined to \(h\) in color \(c\) has color \(c\) inside. Two such sets are not joined in color \(c\) either. So the \(n-1\) other vertices of \(V_x\) cover all edges of \(G_c[N_c(h)]\). Suppose \(\gamma(x)\ne c\). Then the edges of \(G_c[N_c(h)]\) lie inside the sets \(V_y\) with \(\gamma(y)=\gamma(x+y)=c\). There are exactly two such \(y\), and each contributes at most \((n-1)/2\) disjoint edges, since \(n\) is odd. ∎</p>
+<p>The product bound from \(R_2(3)=6\) is \(10n+1\). The formal statement also covers three different fan sizes.</p>
+
+<h3>7.4 More colors</h3>
+<p>Let \(\chi\) be a triangle-free \(K\)-coloring of \(K_M\). Choose a set of <i>active</i> vertices \(i\), each with a color \(s(i)\), such that two active vertices with \(s(i)=s(j)=c\) are not joined in color \(c\), and such that for every vertex \(h\) and every color \(c\), unless \(h\) is active with \(s(h)=c\), at most \(\kappa\) active \(j\in N_c(h)\) have \(s(j)=c\). Replace an inactive vertex by \(2n\) vertices joined in a new color 0. Replace an active vertex \(i\) by \(A_i\cup B_i\) with \(|A_i|=m\) and \(|B_i|=b\). Pairs between \(A_i\) and \(B_i\) in the circular-arc graph with \(D=m(n-1)\) get color \(s(i)\), and all other pairs inside \(A_i\cup B_i\) get color 0. Pairs between different sets keep the color of \(\chi\).</p>
+<div class="thm"><p><b>Theorem 7.3</b> (<code>fan_ramsey_tf_circular_blowup</code>)<b>.</b> If \(n-1\le b\), \(m+b\le3n-1\), \(b(m+b-2n)\le m(n-1)\) and \(\kappa m&lt;n\), then the resulting \((K+1)\)-coloring has no one-color \(F_n\).</p></div>
+<p><i>Proof.</i> In color 0 a vertex of \(A_i\) has \((m-1)+(b-(n-1))\le2n-1\) neighbors, and a vertex of \(B_i\) has at most \((b-1)+m-(m+b-2n)=2n-1\). Let \(c\) be a color of \(\chi\) and let \(h\) lie in the set of the vertex \(i\). Neighbors of \(h\) in two different sets other than its own are not joined in color \(c\), since \(\chi\) is triangle-free. If \(i\) is active with \(s(i)=c\), no other neighboring set has edges of color \(c\) inside, and the neighbors of \(h\) in its own set form a cover. There are \(n-1\) of them if \(h\in A_i\), and at most \(m&lt;n\) if \(h\in B_i\). Otherwise all edges of \(G_c[N_c(h)]\) lie inside at most \(\kappa\) sets \(A_j\cup B_j\), and the sets \(A_j\) form a cover of size at most \(\kappa m&lt;n\). ∎</p>
+<table>
+<caption>Table 3. Consequences of Theorem 7.3. The last column is the leading term of the product bound from the best known value of \(R_{k-1}(3)\).</caption>
+<thead><tr><th class="r">Colors</th><th>Outer coloring</th><th class="r">Active</th><th class="r">\(\kappa\)</th><th>Leading term</th><th>Product</th></tr></thead>
+<tbody>
+<tr><td class="r">4</td><td>\(\mathbb F_{16}\setminus\{0\}\), 15 vertices</td><td class="r">15</td><td class="r">2</td><td>\(\frac{15(5+\sqrt{17})}{4}n\approx34.2117n\)</td><td>\(32n\)</td></tr>
+<tr><td class="r">5</td><td>Chung, 50 vertices</td><td class="r">23</td><td class="r">3</td><td>\(\frac{485+23\sqrt{37}}{6}n\approx104.1506n\)</td><td>\(100n\)</td></tr>
+<tr><td class="r">6</td><td>Chung, 155 vertices</td><td class="r">43</td><td class="r">3</td><td>\(\approx317.7598n\)</td><td>\(322n\)</td></tr>
+<tr><td class="r">7</td><td>Chung, 481 vertices</td><td class="r">71</td><td class="r">3</td><td>\(\approx974.8127n\)</td><td>\(1074n\)</td></tr>
+</tbody></table>
+<p>For six and seven colors the product with the triangle-free colorings of Exoo [Exo] and of Fredricksen and Sweet [FS] is larger. A last theorem in this group shows that active sets survive Chung’s recursion, so the construction applies for every \(k\ge4\).</p>
+
+<h2>8. Books</h2>
+<p>Let \(\mathbb F_q\) be a field with \(q\equiv1\pmod4\) and let \(\eta\) be its quadratic character. Color \(\{u,v\}\) by \(\eta(u-v)\).</p>
+<div class="thm"><p><b>Proposition 8.1</b> (<code>paley_book_free_finfield</code>)<b>.</b> If \(\{u,v\}\) has color \(c\), then \(|N_c(u)\cap N_c(v)|=(q-5)/4\). So the coloring has no one-color \(B_n\) when \(q\le4n+1\).</p></div>
+<p><i>Proof.</i> The number is \(\frac14\sum_{w\ne u,v}(1+c\,\eta(w-u))(1+c\,\eta(w-v))\). The character sums to 0, so each linear term contributes \(-c\cdot c=-1\). The quadratic term is the Jacobsthal sum \(\sum_w\eta((w-u)(w-v))=-1\). The total is \(\frac14\bigl((q-2)-2-1\bigr)\). ∎</p>
+<p>This is the standard fact that Paley graphs [Pal] are strongly regular. Rousseau and Sheehan [RS] used it to show \(R(B_n,B_n)=4n+2\) when \(4n+1\) is a prime power. To cover all \(n\) we use a tensor product. Let \(H\) be the \(4\times4\) matrix with 1 on the diagonal and \(-1\) elsewhere, and let \(P\) be the matrix \((\eta(u-v))\) with its diagonal entries replaced by 1. Color the pairs of the index set of \(H^{\otimes r}\otimes P\) by the sign of the entry.</p>
+<div class="thm"><p><b>Proposition 8.2</b> (<code>hadamard_paley_book_free</code>)<b>.</b> If \(q\equiv1\pmod4\) is a prime and \((q+3)4^r\le4n\), this coloring of \(K_{4^rq}\) has no one-color \(B_n\).</p></div>
+<p><i>Proof.</i> Let \(S=H^{\otimes r}\otimes P\). Its row sums are \((-2)^r\). The rows of \(H^{\otimes r}\) are orthogonal, and \(P^2=(q+1)I+2(P-I)-J\). For distinct indices with \(S_{xy}=s\), the number of indices \(z\) with \(S_{xz}=S_{yz}=s\) is \(\frac14\bigl(4^rq+2s(-2)^r+\langle S_x,S_y\rangle\bigr)\), and for \(s=1\) this includes \(z=x\) and \(z=y\). The inner product is 0, or \(4^r(2s-1)\) when the two indices agree in the first factor. In every case the number of common neighbors is less than \((q+3)4^{r-1}\le n\). ∎</p>
+<div class="thm"><p><b>Theorem 8.3</b> (<code>book_ramsey_2color_every_n</code>, <code>book_ramsey_all_k_every_n</code>)<b>.</b> For all \(n\ge1\), \(R(B_n,B_n)\ge\lfloor7n/2\rfloor+1\). For all \(k\ge3\) and \(n\ge1\), \(R_k(B_n)\ge f(k-2)\lfloor7n/2\rfloor+1\), where \(f(1)=2\), \(f(2)=5\), \(f(3)=16\) and \(f(j+1)=3f(j)+f(j-2)\).</p></div>
+<p>For \(n\le64\), nineteen prime powers \(q\) with \(\lfloor7n/2\rfloor\le q\le4n+1\) suffice. For \(n\ge65\), choose \(r\) with \(65\cdot4^r\le n&lt;65\cdot4^{r+1}\); twelve primes between 257 and 941 cover the range. The number \(f(j)\) is the order of Chung’s triangle-free coloring [Chu], whose recursion is formalized as well. By [RS] and [NRS] the truth is \(R(B_n,B_n)=(4+o(1))n\). Theorem 8.3 is weaker for large \(n\). It holds for each \(n\) without a condition.</p>
+
+<h2>9. Stepping up to triples</h2>
+<div class="thm"><p><b>Theorem 9.1</b> (<code>hyper3_stepping_up_2k</code>)<b>.</b> Let \(q\ge3\). A \(k\)-coloring \(\chi\) of the pairs of \(\{0,\dots,M-1\}\) without a one-color \(K_q\) gives a \(2k\)-coloring of the triples of \(\{0,\dots,2^M-1\}\) without a one-color \(K_{q+1}^{(3)}\). Hence \(R_{2k}(q+1;3)\ge2^{R_k(q)-1}+1\).</p></div>
+<p><i>Proof.</i> For \(x&lt;y\) let \(\delta(x,y)\) be the highest binary digit in which they differ. For \(x&lt;y&lt;z\) we have \(\delta(x,y)\ne\delta(y,z)\), because \(y\) has digit 1 at the first position and 0 at the second. Color the triple by \(\chi(\delta(x,y),\delta(y,z))\) together with the truth value of \(\delta(x,y)>\delta(y,z)\). Suppose \(x_1&lt;\dots&lt;x_{q+1}\) spans one color and put \(\delta_i=\delta(x_i,x_{i+1})\). Consecutive triples show that \(\delta_1,\dots,\delta_q\) is monotone. For \(i&lt;j\), the highest digit in which \(x_i\) and \(x_j\) differ is the largest of \(\delta_i,\dots,\delta_{j-1}\). So one of the triples \(x_i,x_j,x_{j+1}\) and \(x_i,x_{i+1},x_{j+1}\) has the two digits \(\delta_i\) and \(\delta_j\). Thus \(\delta_1,\dots,\delta_q\) are \(q\) points on which \(\chi\) has one color, a contradiction. ∎</p>
+<p>The method is due to Erdős and Hajnal [EH, GRS]. With the towers above it gives, for \(k\) pair colors,
+\[R_{2k}(4;3)\ge2^{f(k)}+1,\quad R_{2k}(5;3)\ge2^{5^{k\bmod3}127^{\lfloor k/3\rfloor}}+1\ (k\ge3),\quad R_{2k}(6;3)\ge2^{241^{\lfloor k/3\rfloor}\varepsilon_k}+1.\]
+Every improvement of the pair colorings improves these bounds. For small cases better constructions are known: \(R(4,4,4;3)\ge79\) [Rad, §7.1] already exceeds our value 33 for four colors.</p>
+
+<h2>10. Star forests and Goodman’s inequality</h2>
+<p>The theorem <code>star_forest_all_k_lower_bound</code> states \(R_k(sK_{1,2r+1})\ge2kr+s+1\) for all \(k,r,s\ge1\). For \(s=1\) this is the exact value of Burr and Roberts [BR]. For \(s\ge2\) it is not sharp. Take a coloring of \(K_{2kr+1}\) in which every vertex has degree \(2r\) in every color. For each color add \(s-1\) special vertices, joined to all other vertices in that color, and color the pairs of special vertices of two colors with either of them. Each one-color star with \(2r+1\) leaves uses one of the \(s-1\) special vertices of its color, so there are no \(s\) disjoint ones. This gives \(R_k(sK_{1,2r+1})\ge2kr+k(s-1)+2\). In two colors with \(r=1\) the exact value is \(5s-1\) for \(s\ge2\) [BES].</p>
+<p>The theorem <code>goodman_ramsey_multiplicity</code> is Goodman’s inequality [Goo]: a 2-coloring of \(K_N\) has \(t\ge N(N-1)(N-5)/24\) one-color triangles. The formal statement counts ordered triples, six for each triangle.</p>
+
+<h2>11. Finite colorings</h2>
+<p>Table 4 lists 82 finite colorings. The column \(N\) gives the order, so the bound is \(N+1\). The column “Earlier” gives the largest earlier lower bound that we found or could derive. The derivations use the survey [Rad], the product theorem, the inequality \(R_k(H)\ge R_k(q)\) for \(H\supseteq K_q\), Theorem 1.3 of [LKM] for wheels, the results of [ZC] and [ZBC] for fans, and residue colorings modulo 79, 97, 127, 193 and 641 for books. The catalog in the repository gives the derivation for each entry.</p>
+<p>The colorings are verified by a C++ program that builds each one and checks every color class exactly. It uses one of these tests: every neighborhood is bipartite; every component is smaller than the forbidden graph; there is no clique of the given size; every edge has fewer than \(n\) common neighbors; every neighborhood has matching number below \(n\); or an exhaustive search for \(K_{s,t}\), \(C_8\), star forests or \(K_4^{(3)}\). For each color it then plants the forbidden graph and requires the test to fail. A second set of programs, written earlier and independently, confirms 81 of the 82 entries. The remaining one has 9,691 vertices and is checked by the first program only.</p>
+<table class="long small">
+<caption>Table 4. Finite lower bounds. “Above”, “equal” and “below” compare with the earlier value. An asterisk marks entries improved elsewhere in the table.</caption>
+<thead><tr><th>No.</th><th>Bound</th><th class="r">\(N\)</th><th>Coloring</th><th class="r">Earlier</th><th>Standing</th></tr></thead>
+<tbody><tr><td>01</td><td>\(R(K_{4,7},K_{4,7}) \ge 62\)</td><td class="r">61</td><td>Paley graph of order 61</td><td class="r">54</td><td>above</td></tr>
+<tr><td>02</td><td>\(R(K_{4,5},K_{4,5}) \ge 50\)</td><td class="r">49</td><td>Peisert graph of order 49</td><td class="r">42</td><td>above</td></tr>
+<tr><td>03</td><td>\(R(K_{3,7},K_{3,7}) \ge 49\)</td><td class="r">48</td><td>local search from a bicirculant of order 44</td><td class="r">42</td><td>above</td></tr>
+<tr><td>04</td><td>\(R(K_{3,8},K_{3,8}) \ge 50\)</td><td class="r">49</td><td>two circulant blocks of order 24 and a fixed vertex</td><td class="r">43</td><td>above</td></tr>
+<tr><td>05</td><td>\(R(K_{4,6},K_{4,6}) \ge 50\)</td><td class="r">49</td><td>two circulant blocks of order 24 and a fixed vertex</td><td class="r">43</td><td>above</td></tr>
+<tr><td>06</td><td>\(R(K_{3,9},K_{3,9}) \ge 57\)</td><td class="r">56</td><td>two circulant blocks of order 28</td><td class="r">54</td><td>above</td></tr>
+<tr><td>07</td><td>\(R(K_{2,11},K_{2,6}) \ge 30\)</td><td class="r">29</td><td>four circulant blocks of order 7 and a fixed vertex</td><td class="r">29</td><td>above</td></tr>
+<tr><td>08</td><td>\(R(K_{2,10},K_{2,7}) = 31\)</td><td class="r">30</td><td>orbits of Z<sub>3</sub> × Z<sub>2</sub></td><td class="r">29</td><td>above</td></tr>
+<tr><td>09</td><td>\(R(K_{2,11},K_{2,4}) \ge 26\)</td><td class="r">25</td><td>eight circulant blocks of order 3 and a fixed vertex</td><td class="r">25</td><td>above</td></tr>
+<tr><td>10</td><td>\(R(K_{3,5},K_{2,5}) \ge 22\)</td><td class="r">21</td><td>six circulant blocks of order 3 and three fixed vertices</td><td class="r">21</td><td>above</td></tr>
+<tr><td>11</td><td>\(R(K_{2,10},K_{2,6}) = 29\)</td><td class="r">28</td><td>orbits of Z<sub>6</sub></td><td class="r">27</td><td>above</td></tr>
+<tr><td>12</td><td>\(R(K_{3,6},K_{3,6}) \ge 41\)</td><td class="r">40</td><td>dihedral coloring of order 38 extended by local search</td><td class="r">38</td><td>above</td></tr>
+<tr><td>13</td><td>\(R_4(C_8) \ge 23\)</td><td class="r">22</td><td>local search</td><td class="r">20</td><td>above</td></tr>
+<tr><td>14</td><td>\(R(F_{5},F_{6}) \ge 27\)</td><td class="r">26</td><td>local search</td><td class="r">26</td><td>above</td></tr>
+<tr><td>15</td><td>\(R(F_{5},F_{7}) \ge 31\)</td><td class="r">30</td><td>local search</td><td class="r">30</td><td>above</td></tr>
+<tr><td>16</td><td>\(R(F_{6},F_{7}) \ge 31\)</td><td class="r">30</td><td>local search</td><td class="r">30</td><td>above</td></tr>
+<tr><td>17</td><td>\(R(F_{7},F_{7}) \ge 33\)</td><td class="r">32</td><td>two-sided blow-up with parameters of T01</td><td class="r">32</td><td>above</td></tr>
+<tr><td>18</td><td>\(R(F_{8},F_{8}) \ge 37\)</td><td class="r">36</td><td>two-sided blow-up with parameters of T01</td><td class="r">36</td><td>above</td></tr>
+<tr><td>19</td><td>\(R(F_{9},F_{9}) \ge 42\)</td><td class="r">41</td><td>two-sided blow-up with parameters of T01</td><td class="r">41</td><td>above</td></tr>
+<tr><td>20</td><td>\(R(F_{14},F_{14}) \ge 65\)</td><td class="r">64</td><td>two-sided blow-up with parameters of T01</td><td class="r">63</td><td>above</td></tr>
+<tr><td>21</td><td>\(R(F_{17},F_{17}) \ge 79\)</td><td class="r">78</td><td>circular-arc coloring</td><td class="r">77</td><td>above</td></tr>
+<tr><td>22</td><td>\(R(F_{20},F_{20}) \ge 93\)</td><td class="r">92</td><td>circular-arc coloring</td><td class="r">90</td><td>above</td></tr>
+<tr><td>23</td><td>\(R(F_{24},F_{24}) \ge 111\)</td><td class="r">110</td><td>circular-arc coloring</td><td class="r">108</td><td>above</td></tr>
+<tr><td>24</td><td>\(R(F_{28},F_{28}) \ge 131\)</td><td class="r">130</td><td>circular-arc coloring</td><td class="r">126</td><td>above</td></tr>
+<tr><td>25</td><td>\(R(F_{30},F_{30}) \ge 141\)</td><td class="r">140</td><td>circular-arc coloring</td><td class="r">135</td><td>above</td></tr>
+<tr><td>26</td><td>\(R(F_{6},F_{8}) \ge 35\)</td><td class="r">34</td><td>circular-arc coloring</td><td class="r">34</td><td>above</td></tr>
+<tr><td>27</td><td>\(R(F_{9},F_{14}) \ge 61\)</td><td class="r">60</td><td>circular-arc coloring</td><td class="r">58</td><td>above</td></tr>
+<tr><td>28</td><td>\(R(F_{15},F_{20}) \ge 87\)</td><td class="r">86</td><td>circular-arc coloring</td><td class="r">83</td><td>above</td></tr>
+<tr><td>29</td><td>\(R_3(F_{3}) \ge 46\)</td><td class="r">45</td><td>blow-up of the Greenwood–Gleason coloring</td><td class="r">31</td><td>above</td></tr>
+<tr><td>30</td><td>\(R_3(F_{5}) \ge 76\)</td><td class="r">75</td><td>blow-up of the Greenwood–Gleason coloring</td><td class="r">51</td><td>above</td></tr>
+<tr><td>31</td><td>\(R_3(F_{7}) \ge 106\)</td><td class="r">105</td><td>blow-up of the Greenwood–Gleason coloring</td><td class="r">71</td><td>above</td></tr>
+<tr><td>32</td><td>\(R_4(F_{7}) \ge 226,\; R_4(W_{15}) \ge 226\)</td><td class="r">225</td><td>circular-arc blow-up over the 15 nonzero elements of F<sub>16</sub></td><td class="r">225</td><td>above</td></tr>
+<tr><td>33</td><td>\(R_4(F_{9}) \ge 301,\; R_4(W_{19}) \ge 301\)</td><td class="r">300</td><td>circular-arc blow-up over the 15 nonzero elements of F<sub>16</sub></td><td class="r">289</td><td>above</td></tr>
+<tr><td>34</td><td>\(R_4(F_{10}) \ge 331,\; R_4(W_{21}) \ge 331\)</td><td class="r">330</td><td>circular-arc blow-up over the 15 nonzero elements of F<sub>16</sub></td><td class="r">321</td><td>above</td></tr>
+<tr><td>35</td><td>\(R_5(F_{10}) \ge 1024,\; R_5(W_{21}) \ge 1024\)</td><td class="r">1,023</td><td>circular-arc blow-up over Chung’s 50-vertex coloring</td><td class="r">1,001</td><td>above</td></tr>
+<tr><td>36</td><td>\(R(W_{15},W_{15}) \ge 33\)</td><td class="r">32</td><td>circular-arc coloring</td><td class="r">35</td><td>below</td></tr>
+<tr><td>37</td><td>\(R_3(W_7) \ge 46\)</td><td class="r">45</td><td>blow-up of the Greenwood–Gleason coloring (the coloring of LB29)</td><td class="r">37</td><td>above</td></tr>
+<tr><td>38</td><td>\(R_3(W_{6}) \ge 66\)</td><td class="r">65</td><td>locally bipartite K<sub>13</sub> × K<sub>5</sub></td><td class="r">49</td><td>above</td></tr>
+<tr><td>39</td><td>\(R_3(W_{8}) \ge 92\)</td><td class="r">91</td><td>locally bipartite K<sub>13</sub> × K<sub>7</sub></td><td class="r">64</td><td>above</td></tr>
+<tr><td>40</td><td>\(R_4(W_{6}) \ge 351\)</td><td class="r">350</td><td>locally bipartite K<sub>70</sub> × K<sub>5</sub></td><td class="r">145</td><td>above</td></tr>
+<tr><td>41</td><td>\(R_4(W_{8}) \ge 491\)</td><td class="r">490</td><td>locally bipartite K<sub>70</sub> × K<sub>7</sub></td><td class="r">190</td><td>above</td></tr>
+<tr><td>42</td><td>\(R_6(F_{10}) \ge 3144,\; R_6(W_{21}) \ge 3144\)</td><td class="r">3,143</td><td>circular-arc blow-up over Chung’s 155-vertex coloring</td><td class="r">3,221</td><td>below</td></tr>
+<tr><td>43</td><td>\(R_4(B_{3}) \ge 66\)</td><td class="r">65</td><td>pentagon × Paley 13</td><td class="r">98</td><td>below</td></tr>
+<tr><td>44</td><td>\(R_4(B_{7}) \ge 146\)</td><td class="r">145</td><td>pentagon × Paley 29</td><td class="r">159</td><td>below</td></tr>
+<tr><td>45</td><td>\(R_5(B_{3}) \ge 209\)</td><td class="r">208</td><td>Greenwood–Gleason × Paley 13</td><td class="r">209</td><td>equal</td></tr>
+<tr><td>46</td><td>\(R_5(W_{6}) \ge 1621\)</td><td class="r">1,620</td><td>locally bipartite K<sub>324</sub> × K<sub>5</sub></td><td class="r">433</td><td>above*</td></tr>
+<tr><td>47</td><td>\(R_5(W_{8}) \ge 2269\)</td><td class="r">2,268</td><td>locally bipartite K<sub>324</sub> × K<sub>7</sub></td><td class="r">568</td><td>above*</td></tr>
+<tr><td>48</td><td>\(R_5(B_3^{(3)}) \ge 1621\)</td><td class="r">1,620</td><td>K<sub>324</sub> × K<sub>5</sub></td><td class="r">4,176</td><td>below</td></tr>
+<tr><td>49</td><td>\(R_4(B_{19}) \ge 341\)</td><td class="r">340</td><td>pentagon × (H<sub>4</sub> ⊗ Paley 17)</td><td class="r">387</td><td>below</td></tr>
+<tr><td>50</td><td>\(R_5(B_{19}) \ge 1089\)</td><td class="r">1,088</td><td>Greenwood–Gleason × (H<sub>4</sub> ⊗ Paley 17)</td><td class="r">1,217</td><td>below</td></tr>
+<tr><td>51</td><td>\(R_4(B_{33}) \ge 581\)</td><td class="r">580</td><td>pentagon × (H<sub>4</sub> ⊗ Paley 29)</td><td class="r">642</td><td>below</td></tr>
+<tr><td>52</td><td>\(R_6(B_{3}) \ge 651\)</td><td class="r">650</td><td>Chung 50 × Paley 13</td><td class="r">651</td><td>equal</td></tr>
+<tr><td>53</td><td>\(R_7(F_{10}) \ge 9692,\; R_7(W_{21}) \ge 9692\)</td><td class="r">9,691</td><td>circular-arc blow-up over Chung’s 481-vertex coloring</td><td class="r">10,741</td><td>below</td></tr>
+<tr><td>54</td><td>\(R_5(W_{6}) \ge 1711\)</td><td class="r">1,710</td><td>locally bipartite K<sub>342</sub> × K<sub>5</sub></td><td class="r">433</td><td>above*</td></tr>
+<tr><td>55</td><td>\(R_5(W_{8}) \ge 2395\)</td><td class="r">2,394</td><td>locally bipartite K<sub>342</sub> × K<sub>7</sub></td><td class="r">568</td><td>above*</td></tr>
+<tr><td>56</td><td>\(R_5(B_3^{(4)}) \ge 2053\)</td><td class="r">2,052</td><td>K<sub>342</sub> × K<sub>6</sub></td><td class="r">41,626</td><td>below</td></tr>
+<tr><td>57</td><td>\(R_5(K_2+C_5) \ge 2053\)</td><td class="r">2,052</td><td>K<sub>342</sub> × K<sub>6</sub></td><td class="r">4,176</td><td>below</td></tr>
+<tr><td>58</td><td>\(R(W_6,W_6,W_6,W_6,K_6) \ge 1711\)</td><td class="r">1,710</td><td>locally bipartite K<sub>342</sub> × K<sub>5</sub></td><td class="r">721</td><td>above*</td></tr>
+<tr><td>59</td><td>\(R_4(B_{6}) \ge 126\)</td><td class="r">125</td><td>pentagon × Paley 25</td><td class="r">126</td><td>equal</td></tr>
+<tr><td>60</td><td>\(R_5(B_{6}) \ge 401\)</td><td class="r">400</td><td>Greenwood–Gleason × Paley 25</td><td class="r">401</td><td>equal</td></tr>
+<tr><td>61</td><td>\(R_4(B_{12}) \ge 246\)</td><td class="r">245</td><td>pentagon × Paley 49</td><td class="r">255</td><td>below</td></tr>
+<tr><td>62</td><td>\(R_5(B_{12}) \ge 785\)</td><td class="r">784</td><td>Greenwood–Gleason × Paley 49</td><td class="r">785</td><td>equal</td></tr>
+<tr><td>63</td><td>\(R_5(W_{6}) \ge 1741\)</td><td class="r">1,740</td><td>locally bipartite K<sub>348</sub> × K<sub>5</sub></td><td class="r">433</td><td>above</td></tr>
+<tr><td>64</td><td>\(R_5(W_{8}) \ge 2437\)</td><td class="r">2,436</td><td>locally bipartite K<sub>348</sub> × K<sub>7</sub></td><td class="r">568</td><td>above</td></tr>
+<tr><td>65</td><td>\(R_5(B_3^{(3)}) \ge 1741\)</td><td class="r">1,740</td><td>K<sub>348</sub> × K<sub>5</sub></td><td class="r">4,176</td><td>below</td></tr>
+<tr><td>66</td><td>\(R_5(B_3^{(4)}) \ge 2089\)</td><td class="r">2,088</td><td>K<sub>348</sub> × K<sub>6</sub></td><td class="r">41,626</td><td>below</td></tr>
+<tr><td>67</td><td>\(R_5(K_1+3K_3) \ge 3133\)</td><td class="r">3,132</td><td>K<sub>348</sub> × K<sub>9</sub></td><td class="r">5,716</td><td>below</td></tr>
+<tr><td>68</td><td>\(R_5(4) \ge 1739\)</td><td class="r">1,738</td><td>two lifts M ↦ 5M−2 from K<sub>70</sub></td><td class="r">4,176</td><td>below</td></tr>
+<tr><td>69</td><td>\(R(W_6,W_6,W_6,W_6,K_{3,4}) \ge 2089\)</td><td class="r">2,088</td><td>locally bipartite K<sub>348</sub> × K<sub>6</sub></td><td class="r">487</td><td>above</td></tr>
+<tr><td>70</td><td>\(R_5(K_1+\Theta_{2,3,2}) \ge 2089\)</td><td class="r">2,088</td><td>locally bipartite K<sub>348</sub> × K<sub>6</sub></td><td class="r">487</td><td>above</td></tr>
+<tr><td>71</td><td>\(R(W_6,W_6,W_6,B_6,B_6) \ge 1751\)</td><td class="r">1,750</td><td>locally bipartite K<sub>70</sub> × Paley 25</td><td class="r">676</td><td>above</td></tr>
+<tr><td>72</td><td>\(R(W_6,W_6,W_6,F_7,F_7) \ge 2241\)</td><td class="r">2,240</td><td>locally bipartite K<sub>70</sub> × the coloring of LB17</td><td class="r">838</td><td>above</td></tr>
+<tr><td>73</td><td>\(R_4(4) \ge 636\)</td><td class="r">635</td><td>five-copy step on the cubic-residue coloring of order 127</td><td class="r">636</td><td>equal</td></tr>
+<tr><td>74</td><td>\(R_5(B_3^{(3)}) \ge 3176\)</td><td class="r">3,175</td><td>K<sub>635</sub> × K<sub>5</sub></td><td class="r">4,176</td><td>below</td></tr>
+<tr><td>75</td><td>\(R_4(K_1+3K_3) \ge 1144\)</td><td class="r">1,143</td><td>cubic residues modulo 127 × K<sub>9</sub></td><td class="r">1,144</td><td>equal</td></tr>
+<tr><td>76</td><td>\(R_4(5) \ge 965\)</td><td class="r">964</td><td>cubic residues modulo 241 × K<sub>4</sub></td><td class="r">4,073</td><td>below</td></tr>
+<tr><td>77</td><td>\(R_4(B_3^{(4)}) \ge 1447\)</td><td class="r">1,446</td><td>cubic residues modulo 241 × K<sub>6</sub></td><td class="r">4,073</td><td>below</td></tr>
+<tr><td>78</td><td>\(R_3(6) \ge 506\)</td><td class="r">505</td><td>Paley 101 × K<sub>5</sub></td><td class="r">1,106</td><td>below</td></tr>
+<tr><td>79</td><td>\(R_3(B_3^{(5)}) \ge 708\)</td><td class="r">707</td><td>Paley 101 × K<sub>7</sub></td><td class="r">1,106</td><td>below</td></tr>
+<tr><td>80</td><td>\(R_4(4;3) \ge 33\)</td><td class="r">32</td><td>stepping up the pentagon coloring</td><td class="r">79</td><td>below</td></tr>
+<tr><td>81</td><td>\(R_5(3K_{1,7}) \ge 34\)</td><td class="r">33</td><td>circulant factors and a clique</td><td class="r">42</td><td>below</td></tr>
+<tr><td>82</td><td>\(R(K_4,K_4,K_4,B_6,B_6) \ge 3176\)</td><td class="r">3,175</td><td>cubic residues modulo 127 × Paley 25</td><td class="r">3,176</td><td>equal</td></tr>
+</tbody></table>
+
+<h2>12. The formalization</h2>
+<p>The formal part consists of 13 modules with 22,084 lines. Each compiles on its own against Mathlib at commit <code>fc4f59e5</code> with Lean 4.36.0. There are 93 theorems whose axioms are printed. Of these, 90 have parameters and three concern a single finite coloring. No module uses <code>sorry</code>, <code>admit</code>, <code>native_decide</code> or a declared axiom, and every axiom list is contained in <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. Finite checks are carried out by the kernel through <code>decide</code>, on larger tables with binary decision trees.</p>
+<table>
+<caption>Table 5. Modules of the release.</caption>
+<thead><tr><th>Module</th><th class="r">Theorems</th><th class="r">Lines</th><th>SHA-256, first 16 digits</th></tr></thead>
+<tbody><tr><td><code>FanRamseyBounds</code></td><td class="r">6</td><td class="r">1,328</td><td><code>0d6ba4d82992e20b</code></td></tr>
+<tr><td><code>FanWheelMulticolor</code></td><td class="r">9</td><td class="r">1,176</td><td><code>c59615e94840ea66</code></td></tr>
+<tr><td><code>MulticolorChungWheelBook</code></td><td class="r">14</td><td class="r">1,227</td><td><code>746ffc212901fdf4</code></td></tr>
+<tr><td><code>Fan6ColorChung155</code></td><td class="r">2</td><td class="r">1,290</td><td><code>280589335986b658</code></td></tr>
+<tr><td><code>EvenWheelAndBookAllN</code></td><td class="r">9</td><td class="r">2,006</td><td><code>01e862f908747424</code></td></tr>
+<tr><td><code>AllKCircularArc</code></td><td class="r">3</td><td class="r">2,002</td><td><code>e0cb7177cccbdf05</code></td></tr>
+<tr><td><code>Chung481Tower</code></td><td class="r">2</td><td class="r">1,563</td><td><code>be2cae0e978b2756</code></td></tr>
+<tr><td><code>K342LocallyBipartite</code></td><td class="r">10</td><td class="r">1,894</td><td><code>4b33bb2d2e85255b</code></td></tr>
+<tr><td><code>PrimeFreeAllNBookPaley</code></td><td class="r">5</td><td class="r">1,268</td><td><code>9ec763e04f105837</code></td></tr>
+<tr><td><code>Base5LocallyBipartiteTower</code></td><td class="r">10</td><td class="r">1,305</td><td><code>35516d28c3f8d511</code></td></tr>
+<tr><td><code>ThetaWindmillOffDiagTowers</code></td><td class="r">6</td><td class="r">2,644</td><td><code>0ce1b889660e9e44</code></td></tr>
+<tr><td><code>Base5026AndCyclotomicTowers</code></td><td class="r">10</td><td class="r">1,247</td><td><code>d2aae7a605855231</code></td></tr>
+<tr><td><code>HypergraphSteppingUpGoodman</code></td><td class="r">7</td><td class="r">3,134</td><td><code>48c9f4d407b12f3b</code></td></tr>
+</tbody></table>
+<p>A typical statement is the following. It asserts that a coloring exists, and it does not mention Ramsey numbers.</p>
+<pre>theorem even_wheel_ramsey_all_k_base5 (k m : ℕ) (hk : 4 ≤ k) (hm : 2 ≤ m) :
+    ∃ col : Fin (((139 * 5 ^ (k - 4) + 1) / 2) * (2 * m - 1)) →
+            Fin (((139 * 5 ^ (k - 4) + 1) / 2) * (2 * m - 1)) → Fin k,
+      IsSymmK _ k col ∧ ∀ c : Fin k, ¬ HasMonoWheelK _ k col c (2 * m - 1)</pre>
+<p>The passage to \(R_k(W_{2m})\ge N+1\), the decimal growth rates, Proposition 4.2, and all comparisons with the literature are outside the formal part.</p>
+
+<h2>13. Questions</h2>
+<ol>
+<li>What is the largest order of a locally bipartite \(k\)-coloring? For three colors we know only that it is at least 70, and it is less than \(R_3(4)\le229\).</li>
+<li>Proposition 4.2 multiplies the numbers \(2a-1\). Is there a template construction, in the sense of Rowley, that does better for local bipartiteness?</li>
+<li>Can the structure of a particular base coloring give more than \(5M\) vertices in Theorem 5.1?</li>
+<li>Does Theorem 7.3 applied to triangle-free colorings of orders 161 and 537 exceed the product bounds \(322n\) and \(1074n\)?</li>
+<li>For which \(n\) is \(R(F_n,F_n)\) equal to \(3n+\lfloor\sqrt{3n^2}\rfloor-2\)?</li>
+</ol>
+
+<h2>Tools</h2>
+<p>The search for colorings used SAT solvers and local search. GitHub Copilot was used in programming, formalization and writing. The programs described above check the claims, and the author is responsible for the text.</p>
+
+<h2>References</h2>
+<ul class="refs">
+<li><b>[ACP]</b> R. Ageron, P. Casteras, T. Pellerin, Y. Portella, A. Rimmel, J. Tomasik, <i>New lower bounds for Schur and weak Schur numbers</i>, arXiv:2112.03175.</li>
+<li><b>[Bei]</b> C. J. Beisel, <i>New lower bounds for multicolor Ramsey numbers from copy constructions, structured search and crossover</i>, unrefereed draft, 29 November 2026, ramseygraphs.org.</li>
+<li><b>[BE]</b> J. A. Bondy, P. Erdős, <i>Ramsey numbers for cycles in graphs</i>, J. Combin. Theory Ser. B 14 (1973) 46–54.</li>
+<li><b>[BES]</b> S. A. Burr, P. Erdős, J. H. Spencer, <i>Ramsey theorems for multiple copies of graphs</i>, Trans. Amer. Math. Soc. 209 (1975) 87–99.</li>
+<li><b>[BR]</b> S. A. Burr, J. A. Roberts, <i>On Ramsey numbers for stars</i>, Utilitas Math. 4 (1973) 217–220.</li>
+<li><b>[Chu]</b> F. R. K. Chung, <i>On the Ramsey numbers \(N(3,3,\dots,3;2)\)</i>, Discrete Math. 5 (1973) 317–321.</li>
+<li><b>[DW]</b> L. DeBiasio, T. Wimbish, <i>On the Ramsey numbers of fans and stars</i>, arXiv:2603.27110.</li>
+<li><b>[EH]</b> P. Erdős, A. Hajnal, <i>On Ramsey like theorems, problems and results</i>, in: Combinatorics, Math. Institute, Oxford (1972) 123–140.</li>
+<li><b>[Exo]</b> G. Exoo, <i>A lower bound for Schur numbers and multicolor Ramsey numbers of \(K_3\)</i>, Electron. J. Combin. 1 (1994) R8.</li>
+<li><b>[FS]</b> H. Fredricksen, M. M. Sweet, <i>Symmetric sum-free partitions and lower bounds for Schur numbers</i>, Electron. J. Combin. 7 (2000) R32.</li>
+<li><b>[GG]</b> R. E. Greenwood, A. M. Gleason, <i>Combinatorial relations and chromatic graphs</i>, Canad. J. Math. 7 (1955) 1–7.</li>
+<li><b>[Gir]</b> G. Giraud, <i>Minoration de certains nombres de Ramsey binaires par les nombres de Schur généralisés</i>, C. R. Acad. Sci. Paris 266 (1968) A481–A483.</li>
+<li><b>[Goo]</b> A. W. Goodman, <i>On sets of acquaintances and strangers at any party</i>, Amer. Math. Monthly 66 (1959) 778–783.</li>
+<li><b>[GRS]</b> R. L. Graham, B. L. Rothschild, J. H. Spencer, <i>Ramsey Theory</i>, 2nd ed., Wiley, 1990.</li>
+<li><b>[HI]</b> R. Hill, R. W. Irving, <i>On group partitions associated with lower bounds for symmetric Ramsey numbers</i>, European J. Combin. 3 (1982) 35–50.</li>
+<li><b>[Kal]</b> J. G. Kalbfleisch, <i>Construction of special edge-chromatic graphs</i>, Canad. Math. Bull. 8 (1965) 575–584.</li>
+<li><b>[LKM]</b> M. Li, M. Kashima, Y. Mao, <i>Diagonal Ramsey numbers for wheels</i>, arXiv:2605.22116.</li>
+<li><b>[Mor]</b> R. Morris, <i>The OpenAI lower bound on \(R_k(3)\)</i>, 2026.</li>
+<li><b>[MW]</b> S. Mi, Y. Wang, <i>The asymptotic diagonal Ramsey number of fans</i>, arXiv:2612.12879.</li>
+<li><b>[NRS]</b> V. Nikiforov, C. C. Rousseau, R. H. Schelp, <i>Book Ramsey numbers and quasi-randomness</i>, Combin. Probab. Comput. 14 (2005) 851–860.</li>
+<li><b>[OAI]</b> OpenAI, <i>Ten Advances in Mathematics and Theoretical Computer Science</i>, August 2026, chapter 9.</li>
+<li><b>[Pal]</b> R. E. A. C. Paley, <i>On orthogonal matrices</i>, J. Math. Phys. 12 (1933) 311–320.</li>
+<li><b>[Rad]</b> S. P. Radziszowski, <i>Small Ramsey numbers</i>, Electron. J. Combin., Dynamic Survey DS1, revision 18, 24 April 2026.</li>
+<li><b>[Row]</b> F. Rowley, <i>Constructive lower bounds for Ramsey numbers from linear graphs</i>, Australas. J. Combin. 68 (2017) 385–395; <i>A generalised linear Ramsey graph construction</i>, Australas. J. Combin. 81 (2021) 245–256.</li>
+<li><b>[RS]</b> C. C. Rousseau, J. Sheehan, <i>On Ramsey numbers for books</i>, J. Graph Theory 2 (1978) 77–87.</li>
+<li><b>[Ste]</b> R. Steiner, <i>Locally bipartite subgraphs via multicolor Ramsey numbers</i>, arXiv:2608.02522.</li>
+<li><b>[XXER]</b> X. Xu, Z. Xie, G. Exoo, S. P. Radziszowski, <i>Constructive lower bounds on classical multicolor Ramsey numbers</i>, Electron. J. Combin. 11 (2004) R35.</li>
+<li><b>[ZBC]</b> Y. Zhang, H. Broersma, Y. Chen, <i>A note on Ramsey numbers for fans</i>, Bull. Aust. Math. Soc. 92 (2015) 19–23.</li>
+<li><b>[ZC]</b> Y. Zhang, Y. Chen, <i>New bounds for Ramsey numbers involving graphs with a center</i>, arXiv:2604.13850.</li>
+</ul>
+
+<h2>Appendix. The 93 theorems</h2>
+<p>Here \(f\) is Chung’s sequence, \(L(k)=(139\cdot5^{k-3}+1)/2\), and \(M_4(k)=5^{k\bmod3}127^{\lfloor k/3\rfloor}\). In the last column, “new” means that we found no earlier statement; “known” marks a published or elementary result; “explicit” marks a statement for which larger values are known or implied for some or all parameters; “improved” marks a statement that a later theorem in the archive strengthens. The odd-cycle bound is that of Bondy and Erdős [BE]. For its growth in \(k\) see [Ste].</p>
+<table class="long small thms">
+<thead><tr><th>Lean name</th><th>Statement</th><th>Standing</th></tr></thead>
+<tbody><tr class="mod"><td colspan="3"><code>FanRamseyBounds</code></td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>32_<wbr>over_<wbr>7</code></td><td>\(R(F_n,F_n)\ge 4n+\lfloor 4n/7\rfloor+1\quad(n\ge 7)\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>circulant_<wbr>master</code></td><td>\(\text{circular-arc coloring of } K_{2S+2T}\text{ avoiding }F_n, F_m\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>3_<wbr>plus_<wbr>sqrt3</code></td><td>\(R(F_n,F_n)\ge 3n+\lfloor\sqrt{3n^2}\rfloor-2\quad(n\ge 5)\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>offdiag_<wbr>sqrt</code></td><td>\(R(F_m,F_n)\ge 3n+\lfloor\sqrt{n^2+2m^2}\rfloor-3\quad(4\le m\le n)\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>3color_<wbr>offdiag</code></td><td>\(R(F_{m_0},F_{m_1},F_{m_2})\ge 5\textstyle\sum_i w(m_i)+1,\; w(t)=2\lfloor\tfrac{t-1}{2}\rfloor+1\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>3color_<wbr>15n_<wbr>odd</code></td><td>\(R_3(F_n)\ge 15n+1\quad(n\text{ odd})\)</td><td>new</td></tr>
+<tr class="mod"><td colspan="3"><code>FanWheelMulticolor</code></td></tr>
+<tr><td><code>hasMonoFanK_<wbr>of_<wbr>hasMonoWheelK</code></td><td>\(F_m\subseteq W_{2m+1}\)</td><td>known</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>product</code></td><td>\(R_{a+b}(F_n)-1\ge (R_a(3)-1)(R_b(F_n)-1)\)</td><td>known</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>tf_<wbr>circular_<wbr>blowup</code></td><td>\(\text{circular-arc blow-up over any triangle-free host}\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>4color_<wbr>sqrt17</code></td><td>\(R_4(F_n)\ge 15\bigl(\lfloor\tfrac{n-1}{2}\rfloor+\lfloor\tfrac{3n+\lfloor\sqrt{17n^2}\rfloor-4}{4}\rfloor\bigr)+1\quad(n\ge 5)\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>5color_<wbr>chung104</code></td><td>\(R_5(F_n)\ge 54n+23(m+b)+1\approx 104.1506\,n\quad(n\ge 7)\)</td><td>new</td></tr>
+<tr><td><code>wheel_<wbr>ramsey_<wbr>4color_<wbr>odd</code></td><td>\(R_4(W_{2m+1})\ge \text{the bound for }R_4(F_m)\quad(m\ge 5)\)</td><td>new</td></tr>
+<tr><td><code>wheel_<wbr>ramsey_<wbr>5color_<wbr>odd</code></td><td>\(R_5(W_{2m+1})\ge \text{the bound for }R_5(F_m)\quad(m\ge 7)\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>6color_<wbr>of_<wbr>3color</code></td><td>\(R_6(F_n)-1\ge 16\,(R_3(F_n)-1)\)</td><td>explicit</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>7color_<wbr>of_<wbr>3color</code></td><td>\(R_7(F_n)-1\ge 50\,(R_3(F_n)-1)\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>MulticolorChungWheelBook</code></td></tr>
+<tr><td><code>chung_<wbr>tf_<wbr>step</code></td><td>\(M,\,L\;\mapsto\;3M+L\quad\text{triangle-free}\)</td><td>known</td></tr>
+<tr><td><code>chung_<wbr>tf_<wbr>tower</code></td><td>\(f(k+1)=3f(k)+f(k-2):\;2,5,16,50,155,481,\dots\)</td><td>known</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>chung</code></td><td>\(R_k(F_n)\ge 2f(k-1)\,n+1\)</td><td>explicit</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>locbip_<wbr>product</code></td><td>\(R_{a+b}(W_{2m})-1\ge M\,(R_b(W_{2m})-1)\;\text{for a locally bipartite }a\text{-coloring of }K_M\)</td><td>new</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>3color_<wbr>13n</code></td><td>\(R_3(W_{2m})\ge 13(2m-1)+1\)</td><td>new</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>4color_<wbr>70n</code></td><td>\(R_4(W_{2m})\ge 70(2m-1)+1\)</td><td>new</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>5color_<wbr>210n</code></td><td>\(R_5(W_{2m})\ge 210(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>6color_<wbr>910n</code></td><td>\(R_6(W_{2m})\ge 910(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>70pow</code></td><td>\(R_{3t+1}(W_{2m})\ge 70^{t}(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>product</code></td><td>\(R_{a+b}(B_n)-1\ge (R_a(3)-1)(R_b(B_n)-1)\)</td><td>known</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>chung</code></td><td>\(R_k(B_n)\ge f(k-1)(n+1)+1\)</td><td>explicit</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>of_<wbr>2color</code></td><td>\(R_k(B_n)\ge f(k-2)\,L+1\;\text{for a }B_n\text{-free 2-coloring of }K_L\)</td><td>explicit</td></tr>
+<tr><td><code>paley_<wbr>book_<wbr>free_<wbr>prime</code></td><td>\(R(B_n,B_n)\ge 4n+2\quad(4n+1\text{ prime})\)</td><td>known</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>paley</code></td><td>\(R_k(B_n)\ge f(k-2)(4n+1)+1\quad(4n+1\text{ prime})\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>Fan6ColorChung155</code></td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>6color_<wbr>chung155</code></td><td>\(R_6(F_n)\ge 224n+43(m+b)+1\approx 317.7598\,n\quad(n\ge 7)\)</td><td>explicit</td></tr>
+<tr><td><code>odd_<wbr>wheel_<wbr>ramsey_<wbr>6color_<wbr>chung155</code></td><td>\(R_6(W_{2m+1})\ge 224m+43(a+b)+1\quad(m\ge 7)\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>EvenWheelAndBookAllN</code></td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>5color_<wbr>324n</code></td><td>\(R_5(W_{2m})\ge 324(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>6color_<wbr>972n</code></td><td>\(R_6(W_{2m})\ge 972(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>8color_<wbr>22680n</code></td><td>\(R_8(W_{2m})\ge 22680(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>324pow</code></td><td>\(R_{4t+1}(W_{2m})\ge 324^{t}(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>gen_<wbr>book3_<wbr>locbip_<wbr>product</code></td><td>\(\text{locally bipartite}\times B_n^{(3)}\text{-free is }B_n^{(3)}\text{-free}\)</td><td>known</td></tr>
+<tr><td><code>gen_<wbr>book3_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>324pow</code></td><td>\(R_{4t+1}(B_n^{(3)})\ge 324^{t}(n+2)+1\)</td><td>improved</td></tr>
+<tr><td><code>hadamard_<wbr>paley_<wbr>book_<wbr>free</code></td><td>\(R(B_n,B_n)\ge 4^{r}q+1\quad((q+3)4^{r}\le 4n)\)</td><td>new</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>2color_<wbr>all_<wbr>n</code></td><td>\(R(B_n,B_n)\ge\lfloor\tfrac{7n+1}{2}\rfloor+1\quad(n\ge 65)\)</td><td>explicit</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>all_<wbr>n</code></td><td>\(R_k(B_n)\ge f(k-2)\lfloor\tfrac{7n+1}{2}\rfloor+1\quad(n\ge 65)\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>AllKCircularArc</code></td></tr>
+<tr><td><code>chung_<wbr>active_<wbr>blob_<wbr>step</code></td><td>\(\text{active blobs survive the step }(M,L)\mapsto 3M+L\)</td><td>new</td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>circular_<wbr>arc</code></td><td>\(R_k(F_n)\ge a(m+b)+(f(k-1)-a)\,2n+1,\;\;a\ge\mathrm{chungAct}(k-1)\quad(k\ge 4,\;n\ge 7)\)</td><td>explicit</td></tr>
+<tr><td><code>odd_<wbr>wheel_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>circular_<wbr>arc</code></td><td>\(R_k(W_{2m+1})\ge \text{the bound for }R_k(F_m)\quad(k\ge 4,\;m\ge 7)\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>Chung481Tower</code></td></tr>
+<tr><td><code>fan_<wbr>ramsey_<wbr>7color_<wbr>chung481</code></td><td>\(R_7(F_n)\ge 820n+71(m+b)+1\approx 974.8127\,n\quad(n\ge 7)\)</td><td>explicit</td></tr>
+<tr><td><code>odd_<wbr>wheel_<wbr>ramsey_<wbr>7color_<wbr>chung481</code></td><td>\(R_7(W_{2m+1})\ge 820m+71(a+b)+1\quad(m\ge 7)\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>K342LocallyBipartite</code></td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>5color_<wbr>342n</code></td><td>\(R_5(W_{2m})\ge 342(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>6color_<wbr>1026n</code></td><td>\(R_6(W_{2m})\ge 1026(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>8color_<wbr>23940n</code></td><td>\(R_8(W_{2m})\ge 23940(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>342pow</code></td><td>\(R_{4t+1}(W_{2m})\ge 342^{t}(2m-1)+1\)</td><td>improved</td></tr>
+<tr><td><code>gen_<wbr>book_<wbr>p_<wbr>clique_<wbr>free_<wbr>product</code></td><td>\(R_{a+b}(B_n^{(p)})-1\ge (R_a(p+1)-1)(R_b(B_n^{(p)})-1)\)</td><td>known</td></tr>
+<tr><td><code>gen_<wbr>book_<wbr>p_<wbr>all_<wbr>k_<wbr>chung</code></td><td>\(R_k(B_n^{(p)})\ge f(k-1)(n+p-1)+1\quad(p\ge 2)\)</td><td>explicit</td></tr>
+<tr><td><code>gen_<wbr>book_<wbr>p_<wbr>all_<wbr>k_<wbr>342pow</code></td><td>\(R_{4t+1}(B_n^{(p)})\ge 342^{t}(n+p-1)+1\quad(p\ge 3)\)</td><td>improved</td></tr>
+<tr><td><code>star_<wbr>wheel_<wbr>locbip_<wbr>product</code></td><td>\(\text{the product theorem for }K_r+C_{2m-1}\)</td><td>new</td></tr>
+<tr><td><code>star_<wbr>wheel_<wbr>all_<wbr>k_<wbr>342pow</code></td><td>\(R_{4t+1}(K_r+C_{2m-1})\ge 342^{t}(2m+r-2)+1\)</td><td>improved</td></tr>
+<tr><td><code>wheel_<wbr>vs_<wbr>clique_<wbr>offdiag_<wbr>342pow</code></td><td>\(R(W_{2m}^{\,4t},K_q)\ge 342^{t}(q-1)+1\)</td><td>improved</td></tr>
+<tr class="mod"><td colspan="3"><code>PrimeFreeAllNBookPaley</code></td></tr>
+<tr><td><code>paley_<wbr>book_<wbr>free_<wbr>finfield</code></td><td>\(4\,|N_c(u,v)|=q-5\;\text{for Paley colorings over }\mathbb F_q,\;q\equiv 1\,(4)\)</td><td>known</td></tr>
+<tr><td><code>paley_<wbr>book_<wbr>free_<wbr>prime_<wbr>power</code></td><td>\(R(B_n,B_n)\ge p^{r}+1\quad(p^{r}\equiv 1\,(4),\;p^{r}\le 4n+1)\)</td><td>known</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>2color_<wbr>every_<wbr>n</code></td><td>\(R(B_n,B_n)\ge\lfloor 7n/2\rfloor+1\quad(n\ge 1)\)</td><td>explicit</td></tr>
+<tr><td><code>book_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>every_<wbr>n</code></td><td>\(R_k(B_n)\ge f(k-2)\lfloor 7n/2\rfloor+1\quad(k\ge 3,\;n\ge 1)\)</td><td>explicit</td></tr>
+<tr><td><code>odd_<wbr>cycle_<wbr>all_<wbr>k_<wbr>2pow</code></td><td>\(R_k(C_{2m+1})\ge 2^{k}m+1\)</td><td>known</td></tr>
+<tr class="mod"><td colspan="3"><code>Base5LocallyBipartiteTower</code></td></tr>
+<tr><td><code>circ_<wbr>locbip_<wbr>5m_<wbr>minus_<wbr>2</code></td><td>\(M\mapsto 5M-2\;\text{preserves local bipartiteness}\)</td><td>new</td></tr>
+<tr><td><code>locbip_<wbr>all_<wbr>k_<wbr>base5_<wbr>pure</code></td><td>\(\text{locally bipartite }k\text{-coloring of order }(5^{k}+1)/2\)</td><td>new</td></tr>
+<tr><td><code>locbip_<wbr>all_<wbr>k_<wbr>base5_<wbr>from70</code></td><td>\(\text{locally bipartite }k\text{-coloring of order }L(k)=\tfrac{139\cdot 5^{k-3}+1}{2}\)</td><td>new</td></tr>
+<tr><td><code>even_<wbr>wheel_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R_k(W_{2m})\ge L(k-1)(2m-1)+1\quad(k\ge 4,\;m\ge 2)\)</td><td>new</td></tr>
+<tr><td><code>gen_<wbr>book_<wbr>p_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R_k(B_n^{(p)})\ge L(k-1)(n+p-1)+1\quad(p\ge 3)\)</td><td>improved</td></tr>
+<tr><td><code>star_<wbr>wheel_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R_k(K_r+C_{2m-1})\ge L(k-1)(2m+r-2)+1\)</td><td>explicit</td></tr>
+<tr><td><code>windmill_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R_k(K_1+sK_{d-1})\ge L(k-1)(d-1)s+1\quad(d\ge 4)\)</td><td>improved</td></tr>
+<tr><td><code>k4_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R_k(4)\ge L(k)+1\)</td><td>improved</td></tr>
+<tr><td><code>wheel_<wbr>vs_<wbr>clique_<wbr>offdiag_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R(W_{2m}^{\,k-1},K_q)\ge L(k-1)(q-1)+1\)</td><td>explicit</td></tr>
+<tr><td><code>wheel_<wbr>vs_<wbr>bipartite_<wbr>offdiag_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R(W_{2m}^{\,k-1},K_{s,t})\ge L(k-1)(s+t-1)+1\)</td><td>new</td></tr>
+<tr class="mod"><td colspan="3"><code>ThetaWindmillOffDiagTowers</code></td></tr>
+<tr><td><code>theta_<wbr>nonbip_<wbr>all_<wbr>k_<wbr>2pow</code></td><td>\(R_k(\Theta_{a,b,d})\ge 2^{k}\lfloor\tfrac{a+b}{2}\rfloor+1\quad(a+b\text{ odd})\)</td><td>explicit</td></tr>
+<tr><td><code>theta_<wbr>wheel_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R_k(K_1+\Theta_{a,b,d})\ge L(k-1)(a+b+d-1)+1\quad(a+b\text{ odd})\)</td><td>new</td></tr>
+<tr><td><code>wheel_<wbr>vs_<wbr>book_<wbr>offdiag_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R(W_{2m}^{\,k-2},B_n,B_n)\ge L(k-2)\lfloor 7n/2\rfloor+1\)</td><td>explicit</td></tr>
+<tr><td><code>gen_<wbr>book_<wbr>p_<wbr>vs_<wbr>book_<wbr>offdiag_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R((B_m^{(p)})^{k-2},B_n,B_n)\ge L(k-2)\lfloor 7n/2\rfloor+1\quad(p\ge 3)\)</td><td>explicit</td></tr>
+<tr><td><code>wheel_<wbr>vs_<wbr>fan_<wbr>offdiag_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R(W_{2m}^{\,k-2},F_n,F_n)\ge L(k-2)(4n+\lfloor 4n/7\rfloor)+1\)</td><td>explicit</td></tr>
+<tr><td><code>even_<wbr>vs_<wbr>odd_<wbr>wheel_<wbr>offdiag_<wbr>all_<wbr>k_<wbr>base5</code></td><td>\(R(W_{2m}^{\,k-2},W_{2n+1},W_{2n+1})\ge L(k-2)(4n+\lfloor 4n/7\rfloor)+1\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>Base5026AndCyclotomicTowers</code></td></tr>
+<tr><td><code>k4_<wbr>chung_<wbr>5M_<wbr>step</code></td><td>\(R_{k+1}(4)-1\ge 5\,(R_k(4)-1)\quad(k\ge 2)\)</td><td>new</td></tr>
+<tr><td><code>cubic127_<wbr>k4_<wbr>free</code></td><td>\(R_3(4)\ge 128\)</td><td>known</td></tr>
+<tr><td><code>k4_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>base5026</code></td><td>\(R_k(4)\ge 5^{\,k\bmod 3}\,127^{\lfloor k/3\rfloor}+1\quad(k\ge 3)\)</td><td>explicit</td></tr>
+<tr><td><code>gen_<wbr>book_<wbr>p_<wbr>all_<wbr>k_<wbr>base5026</code></td><td>\(R_k(B_n^{(p)})\ge M_4(k-1)(n+p-1)+1,\;M_4(k)=5^{\,k\bmod 3}\,127^{\lfloor k/3\rfloor}\)</td><td>explicit</td></tr>
+<tr><td><code>windmill_<wbr>all_<wbr>k_<wbr>base5026</code></td><td>\(R_k(K_1+sK_{d-1})\ge M_4(k-1)(d-1)s+1\quad(d\ge 4)\)</td><td>explicit</td></tr>
+<tr><td><code>cubic241_<wbr>k5_<wbr>free</code></td><td>\(R_3(5)\ge 242\)</td><td>explicit</td></tr>
+<tr><td><code>k5_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>base6223</code></td><td>\(R_k(5)\ge 241^{\lfloor k/3\rfloor}\{1,4,37\}_{k\bmod 3}+1\)</td><td>explicit</td></tr>
+<tr><td><code>gen_<wbr>book_<wbr>p4_<wbr>all_<wbr>k_<wbr>base6223</code></td><td>\(R_k(B_n^{(p)})\ge 241^{\lfloor (k-1)/3\rfloor}\{1,4,37\}_{(k-1)\bmod 3}(n+p-1)+1\quad(p\ge 4)\)</td><td>explicit</td></tr>
+<tr><td><code>paley101_<wbr>k6_<wbr>free</code></td><td>\(R(6,6)\ge 102\)</td><td>known</td></tr>
+<tr><td><code>k6_<wbr>ramsey_<wbr>all_<wbr>k_<wbr>base1005</code></td><td>\(R_k(6)\ge 101^{\lfloor k/2\rfloor}\,5^{\,k\bmod 2}+1\)</td><td>explicit</td></tr>
+<tr class="mod"><td colspan="3"><code>HypergraphSteppingUpGoodman</code></td></tr>
+<tr><td><code>hyper3_<wbr>stepping_<wbr>up_<wbr>2k</code></td><td>\(R_{2k}(q+1;3)\ge 2^{\,R_k(q)-1}+1\quad(q\ge 3)\)</td><td>known</td></tr>
+<tr><td><code>hyper3_<wbr>k4_<wbr>double_<wbr>exp_<wbr>chung</code></td><td>\(R_{2k}(4;3)\ge 2^{f(k)}+1\)</td><td>explicit</td></tr>
+<tr><td><code>hyper3_<wbr>k5_<wbr>double_<wbr>exp_<wbr>base5026</code></td><td>\(R_{2k}(5;3)\ge 2^{M_4(k)}+1\quad(k\ge 3)\)</td><td>explicit</td></tr>
+<tr><td><code>hyper3_<wbr>k6_<wbr>double_<wbr>exp_<wbr>base6223</code></td><td>\(R_{2k}(6;3)\ge 2^{241^{\lfloor k/3\rfloor}\{1,4,37\}_{k\bmod 3}}+1\)</td><td>explicit</td></tr>
+<tr><td><code>star_<wbr>forest_<wbr>all_<wbr>k_<wbr>lower_<wbr>bound</code></td><td>\(R_k(sK_{1,2r+1})\ge 2kr+s+1\)</td><td>explicit</td></tr>
+<tr><td><code>goodman_<wbr>ramsey_<wbr>multiplicity</code></td><td>\(N(N-1)(N-5)\le 24\,t,\;t=\text{number of monochromatic triangles}\)</td><td>known</td></tr>
+<tr><td><code>k4_<wbr>vs_<wbr>all_<wbr>n_<wbr>book_<wbr>offdiag_<wbr>base5026</code></td><td>\(R(K_4^{\,k-2},B_n,B_n)\ge M_4(k-2)\lfloor 7n/2\rfloor+1\quad(k\ge 5)\)</td><td>explicit</td></tr>
+</tbody></table>
+</body>
+</html>
