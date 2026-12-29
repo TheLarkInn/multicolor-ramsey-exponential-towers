@@ -2,7 +2,7 @@
 
 This file is written for a referee. It says what is proved, how it is checked, which conventions are used, and how each result stands against the literature. Section 3 lists the points where published work is ahead of this archive.
 
-**Status.** Not peer reviewed. The comparisons below were made by the author on 28 December 2026 from the sources listed in section 8. A specialist may know of earlier results that those sources do not contain, and corrections are welcome as issues.
+**Status.** Not peer reviewed. The comparisons below were prepared with AI assistance on 28 December 2026 from the sources listed in section 8, and no specialist has confirmed them. A specialist may know of earlier results that those sources do not contain, and corrections are welcome as issues.
 
 ## 1. What the archive contains
 
