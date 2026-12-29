@@ -12,7 +12,9 @@ This work has not been peer reviewed.
 
 **Even-order wheels.** Call a coloring locally bipartite when, around every vertex, each color class induces a bipartite graph. This excludes every wheel `W_{2m} = K_1 + C_{2m−1}` in one color. The lift from `M` to `5M − 2` vertices with one more color keeps the property. Starting from a coloring of order 70,
 
-$$R_k(W_{2m}) \ge \frac{139\cdot 5^{k-4}+1}{2}\,(2m-1)+1 \qquad (k\ge 4,\ m\ge 2).$$
+```math
+R_k(W_{2m}) \ge \frac{139\cdot 5^{k-4}+1}{2}\,(2m-1)+1 \qquad (k\ge 4,\ m\ge 2).
+```
 
 The earlier general bound was $3^{k-1}(2m-1)+1$ (Li, Kashima and Mao, 2026).
 
@@ -20,7 +22,9 @@ The earlier general bound was $3^{k-1}(2m-1)+1$ (Li, Kashima and Mao, 2026).
 
 **One-color `K_4`.** For every `k ≥ 2`,
 
-$$R_{k+1}(4)-1 \ge 5\,\bigl(R_k(4)-1\bigr).$$
+```math
+R_{k+1}(4)-1 \ge 5\,\bigl(R_k(4)-1\bigr).
+```
 
 The step applies to any starting coloring, cyclic or not. With the coloring of Hill and Irving (1982) it gives `R_4(4) ≥ 636`, a value posted first by C. Beisel on 29 November 2026.
 
